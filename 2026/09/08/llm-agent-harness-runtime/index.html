@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-hans"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="用电影片场的演员、导演编剧与场务系统，讲清 LLM、Agent Harness 和 Agent Runtime 的关系、职责边界、执行循环与排障方法。"/>
+<title>为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime | Hubert Blog</title>
+<link rel="canonical" href="https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/"/>
+<meta property="og:type" content="article"/><meta property="og:locale" content="zh_CN"/><meta property="og:site_name" content="Hubert Blog"/>
+<meta property="og:title" content="为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime"/><meta property="og:description" content="同一个 LLM 为什么能变成完全不同的 Agent？从演员、导演和片场理解 Harness 与 Runtime。"/>
+<meta property="og:url" content="https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/"/><meta property="og:image" content="https://hubert-hwk.github.io/images/llm-agent-harness-runtime-film-set.png"/>
+<meta property="article:published_time" content="2026-09-08"/><meta name="twitter:card" content="summary_large_image"/>
+<link rel="shortcut icon" href="/favicon.ico"/><link rel="stylesheet" href="/dist/main.css"/><link rel="stylesheet" href="/css/fonts/remixicon.css"/><link rel="stylesheet" href="/css/custom.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime","datePublished":"2026-09-08","author":{"@type":"Person","name":"Hwk"},"image":"https://hubert-hwk.github.io/images/llm-agent-harness-runtime-film-set.png","mainEntityOfPage":"https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/"}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body><div id="app"><main class="content on"><div class="post-progress"><span id="postProgress"></span></div><section class="outer post-layout"><div class="post-body"><article class="article article-type-post" itemscope itemprop="blogPost"><div class="article-inner">
+<header class="article-header post-hero"><p class="post-hero__eyebrow">Agent 架构 · Harness · Runtime</p><h1 class="article-title" itemprop="name">为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</h1><p class="post-hero__sub">把 LLM 看成演员、Harness 看成导演编剧、Runtime 看成片场场务：三层怎样共同完成一次真实的 Agent 任务？</p><div class="post-hero__meta"><span class="post-hero__meta-item"><i class="ri-calendar-line"></i>2026-09-08</span><span class="post-hero__meta-item"><i class="ri-file-text-line"></i>约 6200 字</span><span class="post-hero__meta-item"><i class="ri-time-line"></i>阅读约 16 分钟</span><span class="post-hero__tag">Agent</span><span class="post-hero__tag">Harness</span><span class="post-hero__tag">Runtime</span></div></header>
+<div class="article-entry layers-entry" itemprop="articleBody">
+<p>如果把两个 Agent 的底层模型都换成同一个 LLM，它们会不会变成同一个产品？</p>
+<p>不会。一个能在代码仓库里连续工作一小时，读取文件、修改代码、跑测试、遇到失败后恢复；另一个可能只能在聊天框里告诉你“建议检查日志”。演员是同一个，电影却完全不同。差异往往不在模型参数，而在模型周围的两层系统：<strong>Agent Harness 决定它怎样工作，Agent Runtime 决定这些工作如何真正发生。</strong></p>
+<figure class="post-visual rho-cover"><img src="/images/llm-agent-harness-runtime-film-set.png" alt="电影片场里的演员、导演编剧与场务团队" loading="eager"/><figcaption>图 1：把 Agent 系统想成一个电影片场。演员负责理解角色与临场表演；导演和编剧组织剧本、镜头与道具；场地、摄影、灯光、供电、安全和场记系统则让整场拍摄能够真实、持续地运行。</figcaption></figure>
+<div class="post-callout"><p><strong>先给结论：</strong> LLM 提供通用智能，Harness 把智能组织成一种职业能力，Runtime 把这套能力变成一次受约束、可恢复、可观察的真实执行。三者组合起来，才是用户实际接触到的 Agent。</p></div>
+<h2 id="layers-section-1">先说明：这不是一套全行业统一的名词表</h2>
+<p>“LLM”相对明确，但 “agent harness” 和 “agent runtime” 在不同框架里会有重叠。有的 SDK 把循环、工具路由和状态管理都叫 runtime；有的产品又把 instructions、tools、memory、skills、loop 统称为 harness。</p>
+<p>这篇文章不试图给所有库制定标准，而是给出一套<strong>便于设计、排障和分工的责任模型</strong>：</p>
+<div class="table-scroll"><table><thead><tr><th>层次</th><th>电影比喻</th><th>核心问题</th><th>典型内容</th></tr></thead><tbody><tr><td>LLM</td><td>演员</td><td>“这一刻该理解什么、说什么、选择什么？”</td><td>语言理解、推理、生成、工具调用意图</td></tr><tr><td>Agent Harness</td><td>导演 + 编剧</td><td>“我们要拍什么、按什么方法拍、给演员哪些信息和选择？”</td><td>Instructions、Skills、工具定义、上下文策略、循环策略、路由与护栏</td></tr><tr><td>Agent Runtime</td><td>片场 + 场务 + 制片系统</td><td>“这场戏在哪里跑、动作能不能执行、失败后怎样继续？”</td><td>进程与容器、状态、权限、文件与网络、工具执行、队列、超时、追踪、检查点</td></tr></tbody></table></div>
+<p>最短的区分是：<strong>模型做决定，Harness 塑造决定，Runtime 承担决定的后果。</strong></p>
+<figure class="post-visual rho-paper-figure"><img src="/images/llm-harness-runtime-layers.svg" alt="LLM、Agent Harness 与 Agent Runtime 的职责分层" loading="lazy"/><figcaption>图 2：Harness 不是 Runtime 的另一种叫法。前者主要描述行为与编排，后者主要提供执行与治理；具体 SDK 可以跨越两层，但责任边界仍然值得保留。</figcaption></figure>
+<h2 id="layers-section-2">第一层：LLM 是演员——有理解力和即兴能力，但它没有真正站在片场里</h2>
+<p>一个优秀演员可以读懂台词背后的意图，根据对手的反馈调整情绪，也能在剧本没写满时即兴发挥。LLM 做的事情很像：读取当前上下文，预测一个合适的下一步，可能是自然语言，也可能是结构化输出或一次工具调用。</p>
+<p>但演员不会因为说出“把灯打开”，摄影棚的灯就物理亮起。类似地，LLM 生成：</p>
+<pre class="rho-code"><code class="language-json">{&quot;tool&quot;: &quot;read_file&quot;, &quot;arguments&quot;: {&quot;path&quot;: &quot;src/app.py&quot;}}</code></pre>
+<p>不等于文件已经被读取。它只是生成了一个<strong>动作提议</strong>。真正解析参数、检查权限、读取磁盘并把结果送回模型的是外部系统。</p>
+<p>因此，单独的 LLM 通常不知道：</p>
+<ul><li>当前目录里真实有哪些文件；</li><li>上一次进程是否已经退出；</li><li>数据库写入是否成功；</li><li>某个凭证能访问哪些资源；</li><li>任务运行十分钟后，最初那台容器是否还活着。</li></ul>
+<p>它只能根据送入上下文的观察来判断。模型可以很强，却仍然会被错误的工具描述、残缺的日志和失真的环境反馈带偏。这就是为什么“换一个更强模型”经常有帮助，却不能替代 Agent 工程。</p>
+<h2 id="layers-section-3">第二层：Agent Harness 是导演和编剧——把通用演员组织成一个具体角色</h2>
+<p>演员今天演外科医生，明天演律师，基础能力没有改变；改变的是剧本、导演方法、现场提示和可用道具。Agent Harness 的作用，就是把通用 LLM 组织成“代码 Agent”“客服 Agent”或“研究 Agent”。</p>
+<p>一套 Harness 通常包含六类东西：</p>
+<ol class="process-list"><li><strong>Instructions：</strong> 角色、目标、约束与完成标准，相当于剧本和导演阐释。</li><li><strong>Tools：</strong> 模型能选择哪些动作，以及每个动作的名字、参数和说明，相当于道具表和可调度部门。</li><li><strong>Context strategy：</strong> 哪些历史、文件、记忆和检索结果进入这一轮，相当于演员开拍前拿到的场景资料。</li><li><strong>Agent loop：</strong> 什么时候继续观察—思考—行动，什么时候结束、交接或求助，相当于镜头调度与“再来一条”。</li><li><strong>Skills / workflows：</strong> 针对特定任务渐进加载的方法和检查单，相当于分镜、动作指导和拍摄 SOP。</li><li><strong>Guardrails and routing：</strong> 哪些请求拒绝，哪些动作升级审批，什么时候切换专家或确定性流程。</li></ol>
+<p>OpenAI 的 Agent 指南把单 Agent 描述为“模型在 instructions 和 tools 的支持下循环执行，直到满足退出条件”；Anthropic 则区分预定义路径的 workflow 与由模型动态决定过程和工具使用的 agent。两种表述都指向同一件事：<strong>Agent 不是多调用一次 LLM，而是围绕模型建立一个持续的决策循环。</strong></p>
+<p>Harness 设计会直接改变模型表现。工具叫 <code>run_command</code> 还是 <code>delete_production_database</code>，参数是否含糊，错误输出是否原样返回，长文档是一股脑塞入还是按需加载，都会影响模型下一步的判断。Anthropic 在 SWE-bench Agent 上甚至发现，修正工具的路径设计——强制使用绝对路径——比继续雕刻大 Prompt 更有效。</p>
+<p>所以 Harness 不是“Prompt 的高级名字”。Prompt 只是剧本的一部分；Harness 还包括道具说明、镜头循环、上下文剪辑、技能加载和行为门控。</p>
+<h2 id="layers-section-4">第三层：Agent Runtime 是片场——它不负责演好角色，但决定这场戏能不能安全拍完</h2>
+<p>导演可以要求“从楼顶跳下去”，真正决定演员从哪里跳、钢丝怎样固定、哪些区域封锁的是片场执行系统。Runtime 承担的正是这种现实责任。</p>
+<p>它通常负责：</p>
+<ul><li>创建一次 run，分配进程、容器或沙箱；</li><li>保存消息、工作状态、产物和检查点；</li><li>执行工具调用，管理文件、网络、密钥和外部连接；</li><li>强制权限、审批、资源上限、超时和最大步数；</li><li>处理并发、队列、重试、取消、暂停与恢复；</li><li>把观察结果、错误和退出状态返回给 Agent loop；</li><li>记录 trace、token、延迟、工具副作用和审计事件。</li></ul>
+<p>LangGraph 对 runtime 的描述很有代表性：它负责长时、有状态 Agent 的 durable execution、streaming、human-in-the-loop 和 persistence；底层 Pregel runtime 又明确执行 Plan、Execution、Update 三个阶段。OpenAI 也强调将 Harness 与 compute 分开：状态外置以后，容器丢失并不必然让整次任务丢失，而且模型生成的代码可以与凭证隔离。</p>
+<p>Runtime 最关键的一条原则是：<strong>安全边界必须由代码和基础设施强制执行，不能只写在 Prompt 里。</strong></p>
+<p>“不要删除生产数据”是一条 Harness 指令；数据库账号没有删除权限，才是 Runtime 边界。</p>
+<p>“执行前先询问用户”是一条行为策略；审批事件没有返回 allow 就无法调用写工具，才是 Runtime 边界。</p>
+<p>“失败后继续任务”是一条导演要求；状态持久化、幂等工具和检查点恢复，才让继续成为可能。</p>
+<h2 id="layers-section-5">三者怎样完成一次任务：片场真正开机以后发生了什么</h2>
+<p>假设用户说：“修复这个仓库里失败的测试，并解释原因。”完整过程不是模型直接进入电脑，而是下面这个循环：</p>
+<div class="rho-mermaid-wrap"><pre class="mermaid">sequenceDiagram
+    participant U as 用户
+    participant R as Agent Runtime
+    participant H as Agent Harness
+    participant M as LLM
+    U-&gt;&gt;R: 提交任务
+    R-&gt;&gt;R: 创建 run / 工作区 / 权限上下文
+    R-&gt;&gt;H: 提供任务、状态与可用能力
+    H-&gt;&gt;M: 组装 instructions、上下文和 tools
+    M--&gt;&gt;H: 提议 read_file / run_tests
+    H--&gt;&gt;R: 形成下一步动作
+    R-&gt;&gt;R: 校验权限并执行工具
+    R--&gt;&gt;H: 返回 stdout、错误、文件变化
+    H-&gt;&gt;M: 整理新 observation，进入下一轮
+    M--&gt;&gt;H: 修改、验证或给出最终答复
+    H--&gt;&gt;R: 满足退出条件
+    R--&gt;&gt;U: 返回结果、产物与运行记录</pre></div>
+<p>这里有一条容易被忽略的往返边界：</p>
+<div class="quote-conclusion"><p>LLM 不直接碰世界。Harness 把世界描述给 LLM，也把 LLM 的意图解释成动作；Runtime 则决定动作是否获准，并把真实后果送回来。</p></div>
+<p>只要观察与动作之间还会循环，模型就不只是“回答”；它正在参与一个有状态的控制系统。</p>
+<h2 id="layers-section-6">为什么同一个 LLM，换个 Harness 就像换了一个人</h2>
+<p>假设模型完全相同，把它放进三套系统：</p>
+<div class="table-scroll"><table><thead><tr><th>系统</th><th>Harness</th><th>Runtime</th><th>最终表现</th></tr></thead><tbody><tr><td>聊天助手</td><td>只有对话指令，无文件工具</td><td>单次请求，无工作区</td><td>给出排障建议，但不改代码</td></tr><tr><td>代码 Agent</td><td>仓库导航 Skill、编辑工具、测试循环、完成检查单</td><td>隔离 worktree、Shell、超时、diff 与日志</td><td>可以定位、修改并验证问题</td></tr><tr><td>高风险生产 Agent</td><td>同样有运维工具，但要求证据和审批</td><td>只读默认、细粒度权限、审批令牌、审计与回滚</td><td>能诊断，获批后才执行写操作</td></tr></tbody></table></div>
+<p>模型没有换，<strong>可见的信息、允许的动作、循环方式与现实边界换了</strong>。这四个变化足以让产品能力看起来像换了一个人。</p>
+<p>反过来，强模型也救不了糟糕系统：导演给错剧本，片场把第三幕的道具送到第一幕，灯光断电后又没有场记，影帝同样拍不出完整电影。</p>
+<h2 id="layers-section-7">出问题时应该改哪一层</h2>
+<p>Agent 失败以后，最浪费时间的做法是默认“模型不够聪明”。先看失败属于哪一层：</p>
+<h3 id="layers-section-7-139">更像 LLM 问题</h3>
+<ul><li>信息、工具和环境都正确，多次运行仍无法完成核心推理；</li><li>任务需要模型不具备的语言、视觉或专业能力；</li><li>输出约束清晰，模型仍持续产生结构性理解错误。</li></ul>
+<p>可尝试：换模型、调整 reasoning budget、微调或把难问题拆给专门模型。</p>
+<h3 id="layers-section-7-147">更像 Harness 问题</h3>
+<ul><li>选错工具，或根本不知道某个工具存在；</li><li>重复读取、过早结束、忘记验证；</li><li>长上下文塞满无关材料，真正约束被淹没；</li><li>Prompt 里规则互相冲突，Skill 触发不稳定；</li><li>能完成任务，但过程昂贵、绕路且不可预测。</li></ul>
+<p>可尝试：改善 instructions、工具描述、上下文选择、Skills、路由和退出条件，并用轨迹评测验证行为是否改变。</p>
+<h3 id="layers-section-7-157">更像 Runtime 问题</h3>
+<ul><li>工具明明选对，却超时、权限失败或重复执行；</li><li>进程重启后状态丢失，长任务无法续跑；</li><li>并发任务互相污染文件或共享状态；</li><li>用户取消后后台仍在产生副作用；</li><li>日志只记录模型文本，没有真实工具结果和资源变化。</li></ul>
+<p>可尝试：修复隔离、状态机、幂等性、队列、检查点、权限、可观察性和资源治理。</p>
+<p>一个实用判断法是：<strong>如果换模型仍以相同方式失败，先查 Harness 或 Runtime；如果只在真实执行时失败，优先查 Runtime；如果动作链稳定但关键判断仍错，再考虑模型能力。</strong></p>
+<h2 id="layers-section-8">三个常见误区</h2>
+<h3 id="layers-section-8-171">误区一：Agent 就是 LLM 加几个工具</h3>
+<p>工具只让模型“有动作可选”。没有状态、循环、退出条件、错误反馈与权限执行层，它更像带函数调用的聊天接口，而不是能持续工作的 Agent。</p>
+<h3 id="layers-section-8-175">误区二：Runtime 只是部署服务器</h3>
+<p>Agent Runtime 不只是把 API 放进 Kubernetes。它需要管理一次任务从创建到结束的生命期，还要理解 tool call、observation、checkpoint、approval 与 cancellation。普通 Web 请求失败后重试可能没事；一个已经发过邮件或改过数据库的 Agent run 盲目重试，可能制造第二次副作用。</p>
+<h3 id="layers-section-8-179">误区三：Prompt 里写了禁止事项，就等于有安全边界</h3>
+<p>Prompt 是给演员的要求，不是片场的安全绳。越接近资金、隐私、生产系统和外部消息，越应该让 Runtime 用最小权限、隔离、审批和可回滚动作把边界变成不可绕过的事实。</p>
+<h2 id="layers-section-9">如果你正在搭一套 Agent，建议这样分工</h2>
+<p>可以把设计文档拆成三页：</p>
+<ol class="process-list"><li><strong>Model contract：</strong> 输入输出模态、上下文窗口、工具调用格式、延迟、成本、已知能力边界。</li><li><strong>Harness contract：</strong> 目标、指令、工具语义、上下文来源、Skills、循环、路由、退出与升级规则。</li><li><strong>Runtime contract：</strong> 状态模型、隔离等级、权限、审批、超时、重试与幂等、检查点、审计、资源预算和恢复目标。</li></ol>
+<p>然后用一条端到端轨迹做验收：用户任务进入以后，哪段信息被送进模型？谁决定调用工具？谁阻止越权？工具失败怎样返回？任务重启从哪里恢复？最终产物和副作用由谁确认？</p>
+<p>如果团队答不清这些问题，通常不是 Agent 不够“智能”，而是三层职责还揉在一起。</p>
+<h2 id="layers-section-10">最后：不要只选演员，也要设计剧组</h2>
+<p>今天讨论 Agent 时，注意力很容易都落在模型排行榜上。模型当然重要：演员的理解力、表达力与临场判断，决定了系统能力的上限。</p>
+<p>但真正进入生产以后，用户体验更多由三者共同决定：Harness 是否给了正确的剧本、工具和工作方法；Runtime 是否提供稳定的片场、清晰的权限和可靠的场记；LLM 是否能在这些条件下做出合适的下一步判断。</p>
+<p>所以，Agent 不是一个模型，也不是一段 Prompt，更不是一台跑着 SDK 的服务器。</p>
+<div class="quote-conclusion"><p><strong>Agent 是演员、导演和片场共同完成的一场持续演出：LLM 贡献智能，Harness 组织智能，Runtime 让智能安全地作用于真实世界。</strong></p></div>
+<h2 id="layers-section-11">参考资料</h2>
+<ol class="post-references"><li><a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/" target="_blank" rel="noopener">OpenAI：The next evolution of the Agents SDK</a>。关于 harness、原生 sandbox，以及 harness 与 compute 分离。</li><li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">OpenAI：A practical guide to building agents</a>。关于 Agent loop、instructions、tools、guardrails 和 orchestration。</li><li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic：Building effective agents</a>。关于 workflow 与 agent 的区别、可组合模式及工具设计。</li><li><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph overview</a>。关于 harness、framework、runtime 的公开分层，以及 durable execution、streaming、HITL 和 persistence。</li><li><a href="https://docs.langchain.com/oss/python/langgraph/pregel" target="_blank" rel="noopener">LangGraph runtime</a>。关于 Pregel runtime 的 Plan、Execution、Update 执行模型。</li></ol>
+</div></div></article></div></section><footer class="footer"><div class="outer"><ul><li>Copyrights &copy; 2024-2026 <i class="ri-heart-fill heart_icon"></i> Hwk</li></ul></div></footer></main><aside class="sidebar on"><button class="navbar-toggle"></button><nav class="navbar"><div class="logo"><a href="/"><img src="/images/ayer-side.svg" alt="Hubert Blog"/></a></div><ul class="nav nav-main"><li class="nav-item"><a class="nav-item-link" href="/">首页</a></li><li class="nav-item"><a class="nav-item-link" href="/archives">归档</a></li><li class="nav-item"><a class="nav-item-link" href="/about/hwk.html">关于我</a></li><li class="nav-item"><a class="nav-item-link" href="https://github.com/Hubert-hwk" target="_blank" rel="noopener">GitHub</a></li></ul></nav></aside></div><script src="/js/particles.js"></script><script>(function(){var t=document.querySelector('.navbar-toggle');if(t)t.addEventListener('click',function(){document.querySelector('.content').classList.toggle('on');document.querySelector('.sidebar').classList.toggle('on')});var s=document.querySelector('.content'),b=document.getElementById('postProgress');function u(){var m=s.scrollHeight-s.clientHeight;b.style.width=(m?s.scrollTop/m:0)*100+'%'}document.addEventListener('scroll',u,{passive:true,capture:true});u()})()</script><script src="/js/view-counter.js" defer></script><script>document.addEventListener("DOMContentLoaded",function(){if(window.renderMathInElement)renderMathInElement(document.querySelector(".layers-entry"),{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]});if(window.mermaid)mermaid.initialize({startOnLoad:true,theme:"default",securityLevel:"loose"})})</script></body></html>

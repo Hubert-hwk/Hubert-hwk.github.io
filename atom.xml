@@ -11,6 +11,13 @@
   </author>
   <generator uri="https://hexo.io/">Hexo</generator>
   <entry>
+    <title>为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</title>
+    <link href="https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/"/>
+    <id>https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/</id>
+    <published>2026-09-08T00:00:00.000Z</published><updated>2026-09-08T00:00:00.000Z</updated>
+    <summary type="html">同一个 LLM 为什么能变成完全不同的 Agent？用演员、导演编剧与片场场务，讲清 Harness 和 Runtime 的职责边界与执行循环。</summary>
+  </entry>
+  <entry>
     <title>Agent 不看答案，也能学会把自己改得更好？我拆解了微软 RHO 的「黑暗进化」</title>
     <link href="https://hubert-hwk.github.io/2026/09/08/evolving-agents-in-the-dark/"/>
     <id>https://hubert-hwk.github.io/2026/09/08/evolving-agents-in-the-dark/</id>

@@ -1217,6 +1217,11 @@ body.darkmode .post-toc__close {
 body.darkmode .rho-paper-figure img{border-color:#334155;background:#e5e7eb}body.darkmode .rho-formula{border-color:#334155;background:#172033;color:#e2e8f0}body.darkmode .rho-mermaid-wrap{border-color:#334155;background:#172033}body.darkmode .rho-entry .quote-conclusion{background:#12342e;color:#a7f3d0}body.darkmode .rho-divider{background:linear-gradient(90deg,transparent,#475569,transparent)}
 @media(max-width:899px){.rho-formula{padding:1rem;text-align:left}.rho-mermaid-wrap{padding:1rem}.rho-code{font-size:1.15rem}.rho-paper-figure img{max-height:none}}
 
+/* LLM / Harness / Runtime 概念文章 */
+.layers-entry .rho-cover img{aspect-ratio:16/9;object-fit:cover}.layers-entry .post-callout p{margin:0}.layers-entry .rho-paper-figure img{max-height:none}.layers-entry h2{scroll-margin-top:2rem}
+body.darkmode .layers-entry figure img[src$=".svg"]{filter:none}
+@media(max-width:899px){.layers-entry .rho-paper-figure{overflow-x:auto}.layers-entry .rho-paper-figure img[src$=".svg"]{min-width:720px}.layers-entry .rho-paper-figure figcaption{position:sticky;left:0;width:100%}}
+
 body.darkmode .featured-post__body h2 {
   color: #f1f5f9;
 }
