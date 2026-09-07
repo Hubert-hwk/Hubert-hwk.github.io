@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" role="img" aria-labelledby="title desc">
+  <title id="title">RHO 三阶段流程图</title>
+  <desc id="desc">RHO 从无标签历史轨迹中选择困难且多样的任务，多次重跑并进行自验证和一致性诊断，生成候选 Harness，最后通过成对偏好决定更新或保留原版本。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08152f"/>
+      <stop offset="0.55" stop-color="#102857"/>
+      <stop offset="1" stop-color="#07152e"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f80ed"/>
+      <stop offset="1" stop-color="#52b6ff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5dfc"/>
+      <stop offset="1" stop-color="#a879ff"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16a66a"/>
+      <stop offset="1" stop-color="#51d88a"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9872a"/>
+      <stop offset="1" stop-color="#ffc35a"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#020817" flood-opacity="0.42"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#7f9bc9"/>
+    </marker>
+    <style>
+      .zh{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+      .title{font-size:34px;font-weight:750;fill:#f4f8ff;letter-spacing:.5px}
+      .sub{font-size:17px;fill:#9eb4d7}
+      .stage{font-size:17px;font-weight:750;fill:#dce8fb;letter-spacing:1.6px}
+      .head{font-size:25px;font-weight:750;fill:#fff}
+      .body{font-size:18px;fill:#d9e5f7}
+      .minor{font-size:15px;fill:#9db3d5}
+      .pill{font-size:15px;font-weight:650;fill:#fff}
+      .num{font-size:20px;font-weight:800;fill:#fff}
+    </style>
+  </defs>
+
+  <rect width="1600" height="800" rx="30" fill="url(#bg)"/>
+  <circle cx="132" cy="102" r="76" fill="#2274d8" opacity=".08"/>
+  <circle cx="1460" cy="650" r="135" fill="#8d62ff" opacity=".07"/>
+  <path d="M40 180 H1560" stroke="#8aa3ce" stroke-opacity=".18"/>
+
+  <text x="64" y="78" class="zh title">RHO：在没有标准答案时，怎样让 Agent 改进自己的 Harness？</text>
+  <text x="64" y="119" class="zh sub">从历史轨迹中提炼改进信号；不训练模型权重，也不强制每轮都更新</text>
+
+  <!-- Input -->
+  <g filter="url(#shadow)">
+    <rect x="55" y="244" width="200" height="340" rx="26" fill="#0d2148" stroke="#45628f" stroke-width="2"/>
+  </g>
+  <text x="82" y="286" class="zh stage">输入</text>
+  <text x="82" y="330" class="zh head">历史轨迹池</text>
+  <text x="82" y="362" class="zh minor">没有人工标签</text>
+  <g transform="translate(82 397)">
+    <rect x="0" y="0" width="136" height="38" rx="9" fill="#19396f" stroke="#3f68a8"/>
+    <circle cx="20" cy="19" r="6" fill="#55b5ff"/><path d="M31 19 H116" stroke="#7e9ccb" stroke-width="4" stroke-linecap="round"/>
+    <rect x="12" y="52" width="136" height="38" rx="9" fill="#19396f" stroke="#3f68a8"/>
+    <circle cx="32" cy="71" r="6" fill="#ef9760"/><path d="M43 71 H128" stroke="#7e9ccb" stroke-width="4" stroke-linecap="round"/>
+    <rect x="0" y="104" width="136" height="38" rx="9" fill="#19396f" stroke="#3f68a8"/>
+    <circle cx="20" cy="123" r="6" fill="#986cff"/><path d="M31 123 H116" stroke="#7e9ccb" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="82" y="563" class="zh minor">任务 · 工具调用 · 输出</text>
+
+  <path d="M271 414 H324" stroke="#7f9bc9" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- Stage 1 -->
+  <g filter="url(#shadow)">
+    <rect x="340" y="215" width="310" height="398" rx="28" fill="#102e5f" stroke="#3d86d4" stroke-width="2"/>
+  </g>
+  <circle cx="384" cy="262" r="23" fill="url(#blue)"/><text x="378" y="270" class="zh num">1</text>
+  <text x="420" y="269" class="zh stage">CORESET SELECTION</text>
+  <text x="374" y="320" class="zh head">挑对病历</text>
+  <text x="374" y="357" class="zh body">LLM 判断难度</text>
+  <text x="374" y="387" class="zh body">提取失败模式指纹</text>
+  <g transform="translate(374 424)">
+    <rect width="118" height="35" rx="18" fill="#2363a5"/><text x="23" y="23" class="zh pill">困难度 ↑</text>
+    <rect x="130" width="118" height="35" rx="18" fill="#2363a5"/><text x="153" y="23" class="zh pill">重复度 ↓</text>
+  </g>
+  <rect x="374" y="486" width="242" height="72" rx="14" fill="#0c224b" stroke="#376faf"/>
+  <text x="397" y="516" class="zh body">DPP 平衡难度与多样性</text>
+  <text x="397" y="545" class="zh minor">从任务池选出 k = 10</text>
+  <text x="374" y="588" class="zh minor">目标：少而关键，不被重复失败淹没</text>
+
+  <path d="M667 414 H720" stroke="#7f9bc9" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2 -->
+  <g filter="url(#shadow)">
+    <rect x="736" y="215" width="372" height="398" rx="28" fill="#24245f" stroke="#7765dd" stroke-width="2"/>
+  </g>
+  <circle cx="780" cy="262" r="23" fill="url(#violet)"/><text x="774" y="270" class="zh num">2</text>
+  <text x="816" y="269" class="zh stage">GROUP ROLLOUT</text>
+  <text x="770" y="320" class="zh head">多做几次检查</text>
+  <text x="770" y="357" class="zh body">同一任务独立重做 G = 3 次</text>
+  <g transform="translate(770 388)">
+    <rect width="82" height="52" rx="12" fill="#392f83" stroke="#8a75ee"/><text x="18" y="32" class="zh pill">轨迹 A</text>
+    <rect x="101" width="82" height="52" rx="12" fill="#392f83" stroke="#8a75ee"/><text x="119" y="32" class="zh pill">轨迹 B</text>
+    <rect x="202" width="82" height="52" rx="12" fill="#392f83" stroke="#8a75ee"/><text x="220" y="32" class="zh pill">轨迹 C</text>
+  </g>
+  <path d="M911 449 V474" stroke="#ad9fff" stroke-width="3" marker-end="url(#arrow)"/>
+  <g transform="translate(770 486)">
+    <rect width="145" height="63" rx="14" fill="#332c76" stroke="#8a75ee"/>
+    <text x="19" y="27" class="zh pill">Self-validation</text><text x="19" y="49" class="zh minor">每条轨迹是否站得住</text>
+    <rect x="158" width="145" height="63" rx="14" fill="#332c76" stroke="#8a75ee"/>
+    <text x="174" y="27" class="zh pill">Self-consistency</text><text x="174" y="49" class="zh minor">三条轨迹为何分歧</text>
+  </g>
+  <text x="770" y="588" class="zh minor">输出：失败模式、分歧根因、severity、改进方向</text>
+
+  <path d="M1125 414 H1178" stroke="#7f9bc9" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3 -->
+  <g filter="url(#shadow)">
+    <rect x="1194" y="215" width="350" height="398" rx="28" fill="#123c42" stroke="#28a978" stroke-width="2"/>
+  </g>
+  <circle cx="1238" cy="262" r="23" fill="url(#green)"/><text x="1232" y="270" class="zh num">3</text>
+  <text x="1274" y="269" class="zh stage">HARNESS PROPOSAL</text>
+  <text x="1228" y="320" class="zh head">再决定是否换药</text>
+  <text x="1228" y="357" class="zh body">生成 N = 3 套候选 Harness</text>
+  <g transform="translate(1228 386)">
+    <rect width="84" height="46" rx="12" fill="#1e625d" stroke="#48c98f"/><text x="17" y="29" class="zh pill">候选 h₁</text>
+    <rect x="97" width="84" height="46" rx="12" fill="#1e625d" stroke="#48c98f"/><text x="114" y="29" class="zh pill">候选 h₂</text>
+    <rect x="194" width="84" height="46" rx="12" fill="#1e625d" stroke="#48c98f"/><text x="211" y="29" class="zh pill">候选 h₃</text>
+  </g>
+  <text x="1228" y="468" class="zh body">新轨迹 vs. 旧轨迹</text>
+  <text x="1228" y="497" class="zh minor">逐任务 Pairwise Self-Preference</text>
+  <rect x="1228" y="526" width="282" height="55" rx="14" fill="#0d2f36" stroke="#39ba82"/>
+  <text x="1251" y="560" class="zh body">仅当平均偏好分 S* &gt; 0</text>
+
+  <!-- Outcomes -->
+  <path d="M1369 613 V664" stroke="#7f9bc9" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="1120" y="681" width="200" height="62" rx="18" fill="#4a281b" stroke="#e89043" stroke-width="2"/>
+  <circle cx="1149" cy="712" r="11" fill="url(#orange)"/>
+  <text x="1172" y="706" class="zh pill">S* ≤ 0</text><text x="1172" y="729" class="zh minor">保留原 Harness</text>
+  <rect x="1340" y="681" width="204" height="62" rx="18" fill="#123e32" stroke="#49c98e" stroke-width="2"/>
+  <circle cx="1369" cy="712" r="11" fill="url(#green)"/>
+  <text x="1392" y="706" class="zh pill">S* &gt; 0</text><text x="1392" y="729" class="zh minor">部署获胜 Harness</text>
+  <path d="M1369 664 L1220 681" stroke="#c58551" stroke-width="2.5"/>
+  <path d="M1369 664 L1442 681" stroke="#52c991" stroke-width="2.5"/>
+
+  <text x="58" y="750" class="zh minor">关键：Self-preference 是无标签条件下的保守门控，不是真实正确率证明。</text>
+</svg>

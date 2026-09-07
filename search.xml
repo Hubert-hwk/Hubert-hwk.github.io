@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>Agent 不看答案，也能学会把自己改得更好？我拆解了微软 RHO 的「黑暗进化」</title>
+    <url>/2026/09/08/evolving-agents-in-the-dark/</url>
+    <content><![CDATA[<p>没有标准答案、测试或用户打分，Agent 仍能不能从自己的历史轨迹中进化？微软 RHO 不训练模型权重，而是回看无标签轨迹，持续改进 Instructions、Skills 与 Tools。</p><h2>RHO 的三步</h2><p>先用难度与多样性共同选择 Coreset；再让同一 Harness 对每项任务独立重跑三次，通过 self-validation 与 self-consistency 诊断分歧；最后生成多套候选 Harness，与旧版本逐项盲比，只有平均偏好分严格大于零才接受更新。</p><h2>结果、边界与迁移</h2><p>论文在 SWE-Bench Pro 上将 held-out 通过率从 59% 提升到 78%，但自我偏好不是事实证明。文章进一步分析它向代码、数据分析、客服、运维、研究及高风险领域迁移时所需的沙箱、独立验证、人审、灰度与回滚。</p>]]></content>
+  </entry>
+  <entry>
     <title>Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier</title>
     <url>/2026/08/27/llm-as-a-verifier/</url>
     <content><![CDATA[<p>当 Agent 已能并行跑出很多候选，瓶颈往往不是再生成一条，而是能否看懂过程、稳定排序，并知道从哪一步开始走偏。</p><h2>Judge 与 Verifier</h2><p>常见 LLM-as-a-Judge 把判断压成离散标签；LLM-as-a-Verifier 保留 score-token 的概率分布，取连续期望分，并从粒度 G、重复 K 与评价标准 C 三个轴扩展验证计算。</p><h2>从选择到训练</h2><p>Probabilistic Pivot Tournament 用 O(Nk) 的稀疏比较接近全量两两比较；轨迹 prefix 的连续验证分可用于进度监控、候选重排和稠密 RL 奖励。确定性测试与规则仍应优先，Verifier 是难以完全规则化的过程判断层。</p>]]></content>
