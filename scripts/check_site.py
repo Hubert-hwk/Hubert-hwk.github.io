@@ -6,12 +6,14 @@ from __future__ import annotations
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import re
 import sys
 import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://hubert-hwk.github.io"
+POST_PATH = re.compile(r"^/20\d{2}/\d{2}/\d{2}/[^/]+/$")
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 REQUIRED_OG = {"og:type", "og:title", "og:description", "og:url", "og:image"}
 
@@ -100,6 +102,17 @@ def main() -> int:
     missing_from_sitemap = canonical_urls - urls
     if missing_from_sitemap:
         errors.append("sitemap.xml: canonical page(s) missing: " + ", ".join(sorted(missing_from_sitemap)))
+
+    feed = ROOT / "atom.xml"
+    try:
+        feed_ids = {node.text for node in ET.parse(feed).findall("{*}entry/{*}id") if node.text}
+    except ET.ParseError as exc:
+        errors.append(f"atom.xml: invalid XML: {exc}")
+        feed_ids = set()
+    post_urls = {url for url in canonical_urls if POST_PATH.fullmatch(url.removeprefix(SITE_URL))}
+    missing_from_feed = post_urls - feed_ids
+    if missing_from_feed:
+        errors.append("atom.xml: post(s) missing from feed: " + ", ".join(sorted(missing_from_feed)))
 
     if errors:
         print("Site integrity check failed:")
