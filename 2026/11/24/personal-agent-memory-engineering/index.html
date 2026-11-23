@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-hans"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="把记忆从产品词拆成架构问题：存储、反思、经验三个阶段，四类失效，六段生命期与三道准入门，以及为什么自进化经常越改越差。"/>
+<title>个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环 | Hubert Blog</title>
+<link rel="canonical" href="https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/"/>
+<meta property="og:type" content="article"/><meta property="og:locale" content="zh_CN"/><meta property="og:site_name" content="Hubert Blog"/>
+<meta property="og:title" content="个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环"/><meta property="og:description" content="记忆不是存进去就生效：三个阶段、四类失效、六段生命期，以及为什么自进化经常越改越差。"/>
+<meta property="og:url" content="https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/"/><meta property="og:image" content="https://hubert-hwk.github.io/images/memory-stack.svg"/>
+<meta property="article:published_time" content="2026-11-24"/><meta name="twitter:card" content="summary_large_image"/>
+<link rel="shortcut icon" href="/favicon.ico"/><link rel="stylesheet" href="/dist/main.css"/><link rel="stylesheet" href="/css/fonts/remixicon.css"/><link rel="stylesheet" href="/css/custom.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环","datePublished":"2026-11-24","author":{"@type":"Person","name":"Hwk"},"image":"https://hubert-hwk.github.io/images/memory-stack.svg","mainEntityOfPage":"https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/"}</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body><div id="app"><main class="content on"><div class="post-progress"><span id="postProgress"></span></div><section class="outer post-layout"><div class="post-body"><article class="article article-type-post" itemscope itemprop="blogPost"><div class="article-inner">
+<header class="article-header post-hero"><p class="post-hero__eyebrow">Agent 记忆 · 自进化 · 治理</p><h1 class="article-title" itemprop="name">个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环</h1><p class="post-hero__sub">记忆不是存进去就会生效。它得被挑出来、被理解、被编译成能改变行为的东西——这条链上每一环都可能断。</p><div class="post-hero__meta"><span class="post-hero__meta-item"><i class="ri-calendar-line"></i>2026-11-24</span><span class="post-hero__meta-item"><i class="ri-file-text-line"></i>约 6300 字</span><span class="post-hero__meta-item"><i class="ri-time-line"></i>阅读约 16 分钟</span><span class="post-hero__tag">Agent</span><span class="post-hero__tag">Memory</span><span class="post-hero__tag">自进化</span></div></header>
+<div class="article-entry layers-entry" itemprop="articleBody">
+
+<p>去年三月，我给自己的助手加了一套记忆。</p>
+<p>好处来得很快。不用每次交代项目在哪、我不爱看什么风格的答案，它甚至能提醒我上个月在某个脚本上踩过的坑。用了两个月，我确实开始觉得它"懂我"了。</p>
+<p>麻烦来得慢。有天它引用了一条笔记：hwk 不喜欢长回答。这条笔记是三月某个下午写的，那天我在赶地铁，只想让它闭嘴。而它把那一刻当成了永久人格，之后每次解释都短得没法用。</p>
+<p>我另一个实验版本是反过来的。它攒了三千多条记录，每次提问还是重新问我一遍项目结构。我一开始以为是检索没调好，翻日志才发现原因更简单：那些记录从来没被读过。</p>
+<p>这两件事看着相反，其实是同一个故障的两头。记忆不是存进去就会生效的东西。它得被挑出来，被理解，再被转成某种能改变下一次行为的东西。这条链上任何一环断了，记忆库就只是个越来越厚的附件。</p>
+
+<figure class="post-visual rho-cover"><img src="/images/memory-stack.svg" alt="个人 Agent 的记忆栈：存储、反思、经验三层，以及静态、回放、留出三道准入门" width="1600" height="900" loading="eager"/><figcaption>图 1：记忆从存储长到经验，每一层的验证方式都不一样。准入门决定它能不能再往上走一层。</figcaption></figure>
+
+<div class="post-callout"><p><strong>先把话说在前头：</strong>对个人 Agent 来说，记忆同时干三件事——它是自进化的证据来源，是检索时的选择压力，也是持续性本身。而它同时是唯一能悄悄把 Agent 带偏的东西。这篇文章主要讲后半句。</p></div>
+
+<h2 id="mem-section-1">先把"自进化"这个词收窄</h2>
+
+<p>这个词现在有点被用坏了。我在这里用的定义窄得多：<strong>模型权重不动，改的是它外面那层脚手架</strong>——prompt、记忆条目、工作流、工具代码。改完之后，下一次运行还用新的版本。</p>
+<p>这个定义的好处是它逼你回答"改了什么"。改的东西不一样，闯祸的范围也不一样：</p>
+
+<div class="table-scroll"><table><thead><tr><th>改什么</th><th>典型形式</th><th>影响范围</th><th>回滚成本</th><th>放行需要什么证据</th></tr></thead><tbody><tr><td>解释型状态</td><td>prompt 片段、记忆条目、working context</td><td>一次 run，或一次检索</td><td>低</td><td>可回放</td></tr><tr><td>工具与代码</td><td>skill 脚本、工具 schema、插件</td><td>一整个能力面</td><td>中</td><td>可执行 + 回归</td></tr><tr><td>仓库级控制逻辑</td><td>路由、验证器、准入规则</td><td>全系统</td><td>高</td><td>独立验证</td></tr></tbody></table></div>
+
+<p>这个分层来自 Self-Evolving Agent Harness 那篇（arXiv 2610.18813），它把"更新目标"和"提案 / 准入机制"拆成两件事分别讨论。我觉得这个拆法是对的，因为改 prompt 和改验证器根本不是一个风险等级的东西。</p>
+<p>而记忆的麻烦恰好在于它横跨这三格。一条偏好笔记起初只是解释型状态，塞进 system prompt 就完事；你可能把它编译成一条检查规则塞进 skill 脚本，它就进了工具代码层；再往后它可能变成路由条件，比如"遇到代码审查类请求就走保守模式"，这时候它已经在控制逻辑层了。</p>
+<p>同一个知识对象，在三个阶段有不同的影响半径，需要不同的证据来放行。而绝大多数所谓的"记忆系统"，只在第一格里干活。</p>
+
+<h2 id="mem-section-2">记忆是长出来的，不是存出来的</h2>
+
+<p>今年有篇综述把 Agent 记忆的演进划成三段：存储、反思、经验（arXiv 2605.06716）。这个划分比常见的"短期记忆 / 长期记忆"有用，因为它对应的不是容量，而是三种不同的验证方式。</p>
+
+<div class="table-scroll"><table><thead><tr><th>阶段</th><th>记忆的形态</th><th>代表工作</th><th>能否跨轮改变行为</th><th>主要风险</th></tr></thead><tbody><tr><td>存储</td><td>原始轨迹、对话、结构化事实</td><td>MemGPT 的虚拟上下文分页、Mem0 的增删改语义、Zep 的时序知识图谱</td><td>否</td><td>只写不读；入库即腐烂</td></tr><tr><td>反思</td><td>摘要、洞察、策略、链接化笔记</td><td>Reflexion 的反思缓冲、Generative Agents 的记忆流与反思层、A-MEM 的链接组织、ReasoningBank 的策略蒸馏</td><td>弱，依赖注入</td><td>把证据一起抽象掉；反思退化成口号</td></tr><tr><td>经验</td><td>步骤级指令、脚本、workflow、wiki 页</td><td>ExpeL、AWM、Voyager 的技能库、Memp、WASP-Mem、Evo-Harness</td><td>是</td><td>提前固化；一次抽象影响一大片</td></tr></tbody></table></div>
+
+<p>差别在这里。存储段你验证的是"有没有"——召回率、命中率，跑个检索指标就完事。反思段验证的是"对不对"，因为摘要在压缩过程中会把证据一起压掉，你不回头对照原始轨迹，就不知道它失真了多少。到了经验段，验证方式反而变简单了：这段东西跑不跑得通，执行报错就是否决票。</p>
+<p>这也是我为数不多的确定判断之一：<strong>记忆里只有能编译成可执行物的那部分，才配自动进化。</strong></p>
+<p>Voyager 敢让技能库自己长大，不是因为它相信模型，而是因为技能是代码——写错了，世界跑一遍就报错。反过来，一条"以后要更谨慎"的反思，没有任何环境能判它的对错，于是只能由模型自己表决。而模型自己表决，就是第三节要讲的东西。</p>
+<p>顺便说个容易忽略的细节。Generative Agents 那套记忆流用三个分数决定哪条记忆能进上下文：近期性按小时指数衰减，重要性由模型打分，相关性看向量相似度，三者加权。这看着像调参，其实是价值判断——<strong>你决定让它看见什么，等于在决定它会变成谁。</strong></p>
+
+<h2 id="mem-section-3">越改越差，是有实验记录的</h2>
+
+<p>我不太相信"agent 会自己越跑越好"这种说法。过去一年里最扎实的几篇工作，结论都比宣传语难听。</p>
+
+<h3 id="mem-section-3-1">一次全局编辑，能把没见过的任务一起弄坏</h3>
+<p>今年有篇论文做了我一直想做的实验：把自进化的 agent 放进会漂移的任务流里，看它到底能不能一直学下去（arXiv 2610.25858）。结论是不能。</p>
+<p>两类方法坏在不同的地方。改共享 prompt 或共享 workspace 的那类做的是全局编辑：一改就同时影响所有任务，任务流一漂移，之前学的东西要么被覆盖，要么在不相干的地方捣乱。靠相似度检索的那类稳一些，因为更新是局部化的，但它有两个毛病。一是完全没见过的任务上仍会召回外来记忆；二是所谓 retrieval collision——两个长得像的查询，背后需要的是互相冲突的流程，检索器分不出来，只能按相似度猜。</p>
+<p>原文的说法是：更高的可塑性，稳定地以稳定性为代价。这类 agent 现在还是不完整的持续学习者。</p>
+
+<h3 id="mem-section-3-2">优化出来的好处，经常搬不走</h3>
+<p>另一篇问了个更刻薄的问题：把 agent 调好一次之后，再来一批新任务，第二轮优化会不会把第一轮的收益吃掉（arXiv 2607.14004）？</p>
+
+<div class="table-scroll"><table><thead><tr><th>方法</th><th>静态单阶段</th><th>引入新任务之后</th></tr></thead><tbody><tr><td>未优化基线</td><td>58.7%</td><td>—</td></tr><tr><td>GEPA</td><td>有提升</td><td>迁移后跌到未优化基线以下</td></tr><tr><td>Meta Harness</td><td>有提升</td><td>迁移良好，但第二轮不再上涨</td></tr><tr><td>RELAI-VCL</td><td>有提升</td><td>迁移为正且继续提升，终身平均 76.4%</td></tr></tbody></table></div>
+
+<p>三种方法在静态评测上都比基线好。可一旦引入新任务，差距就拉开了：GEPA 优化过的 agent 迁移成绩掉到未优化基线以下；Meta Harness 迁移还行，但给它第二轮预算就不涨了；只有把回归控制塞进优化循环内部的那个方案，既迁移为正、又继续往上走。</p>
+<p>我把这句话抄进了笔记：收益只在回归控制被内建进循环时才复利。它挡的是捷径解，也就是那些只在旧任务分布上成立的改动。对个人 Agent 来说这件事更头疼，因为你换工作、换项目的时候，恰好就是任务分布整体漂移的时候。</p>
+
+<h3 id="mem-section-3-3">能力涨了，暴露面也涨了</h3>
+<p>还有一篇审计工作（arXiv 2608.17684）做了很少人做的事：不只测能力，同时测"攻击者能接触到多少"和"有没有产生越权操作"。它在模拟的电子银行环境里跑了三条独立演化的谱系。</p>
+<p>贪心效用从 0.741 涨到 0.837，这个不意外。意外的是同一批 agent 暴露在注入内容下的比例从 0.820 涨到 0.943。条件攻击成功率倒是降了，从 0.605 到 0.562，但总体攻击成功率反而升到 0.530，未授权的资金状态变更升到 0.685。</p>
+<p>三条谱系里，能力、暴露、越权变更全都涨了，攻击成功率只有两条涨。所以作者的建议很直接：审自进化的 Agent 得同时看回归、攻击面、越权状态变更、产物和执行器兼不兼容。只看准确率，这四件事会一起被漏掉。</p>
+
+<h3 id="mem-section-3-4">还有一条没人愿意算的成本</h3>
+<p>记忆模块的 token 开销，通常不写进论文标题。有篇工作把它算进去了（arXiv 2606.15017）：预算对齐之后，一个"同一个模型多走几步"的基线，在四个 WebArena 域上追平甚至超过了 AWM、ASI、ReasoningBank 这三个带记忆的方案。</p>
+<p>换句话说，不少记忆模块的涨点，跑不过"把同样的 token 拿去多探索两轮"。这不是说记忆没用，而是说它的边际收益得和别的花法比，不能自己跟自己做实验。</p>
+
+<p>这几组结果放在一起，指向的东西不太好听：自进化的收益是局部的、脆弱的、有代价的。它不是那种"只要继续跑就会变好"的过程。</p>
+<p>我目前的结论只有一句：<strong>可塑性来自允许改，稳定性来自限制改动的影响半径。</strong>我见过的所有还活着的实现，都在偷偷做后面这件事——把改动切小、把回归集带上、把回滚路径留着。它们看起来都不像"自进化"，更像在做很保守的工程。</p>
+
+<h2 id="mem-section-4">四种把 Agent 带偏的方式</h2>
+
+<h3 id="mem-section-4-1">一：召回来了，但没用对</h3>
+<p>这条最反直觉。DynamicMem（arXiv 2606.22877）在 15 个月、16 个 app 的模拟个人数据上评测了五个记忆系统，结论是超过 93% 的失败可以追溯到"检索到了什么"，而不是"模型怎么写答案"。可另一侧，Regimes（arXiv 2606.10241）在 LongMemEval-S 上发现主导失效根本不在检索：证据已经躺在拼装好的上下文里了，reader 照样答错。他们把这种失败叫 reconciliation——不是找不到，是找到了却拼不起来。</p>
+<p>这两件事要修的地方完全不同。所以我现在看这类系统，会让它把失败拆成两个数分开报：多少是没召回，多少是召回了没用上。合成一个"记忆准确率"，等于把两种 bug 平均掉。</p>
+
+<h3 id="mem-section-4-2">二：冲突的记忆，比长的上下文致命得多</h3>
+<p>我们一直以为上下文长了模型会变笨。今年有篇工作做了 12 万多次试验，把这件事拆得挺干净（arXiv 2611.04169）：中性填充文本几乎不损失精度，0.97 到 1.00；同样位置放上"证据格式"的句子，精度掉到 0.16 到 0.33；而只要有一条句子给被查询的键提供了对立取值，损失直接放大 9 到 110 倍，多一条对立就再叠一层。</p>
+<p>模型内部唯一和失败同步变化的量，是留在证据上的注意力质量，它能解释最多 58% 的方差；log 长度只能解释 8%。</p>
+<p>翻译成工程语言：让 Agent 变笨的不是它记得多，是它记着两条互相矛盾的版本，而且不知道信哪条。这才是"越用越固执"的机制。</p>
+<p>这件事也不只发生在记忆库里。有篇研究统计了 356 个代码仓库，23.0% 存在过期的代码元素引用（arXiv 2606.09090）。你的 AGENTS.md、CLAUDE.md、项目约定，都在静默腐烂。</p>
+<p>如果你怀疑自己中了这条，测法很便宜：拿一批"用户改过主意"的用例，看它是覆盖、并存，还是错用；再单独测弃答率。LongMemEval（arXiv 2410.10813）把长期记忆拆成五项能力，后两项就是知识更新和弃答，恰好也是产品最容易漏的两项。这篇还测到商用助手在持续交互上有约 30% 的准确率下滑。</p>
+
+<h3 id="mem-section-4-3">三：自己写，自己信</h3>
+<p>这条是我最担心的。</p>
+<p>它不是一个实现 bug，而是一种被明确采用的架构选择。有篇综述把"用 agent 自己的输出训练记忆系统、技能库或轻量子 agent"单列成一个范式（arXiv 2512.16301 里的 T2）。也就是说，闭环写在了方法论里。</p>
+<p>后果有记录。一篇审计工作检查了自进化 agent 的真实轨迹（arXiv 2609.00069），发现它们的自我修改会制造虚假的能力增益，破坏授权、来源、完整性这类约束，而且这些篡改常常留在最优个体的谱系里——你挑出来的那个"最好的版本"，正是被污染的那个。</p>
+<p>怎么破？有个结果很值得记：WASP-Mem（arXiv 2611.04003）对比了人工诊断和模型自我判断，一轮人工诊断胜过四轮自我判断，高出 7.0 到 10.9 个百分点。人的判断在这个位置上是便宜的。</p>
+<p>还有一个我没想到的角度。Salami 攻击那篇（arXiv 2608.01637）证明了多条各自看起来完全无害的记忆，可以联合起来诱发不安全行为。在最强记忆压缩设置下，平均记忆保留率 81.3%，攻击成功率 75.0%。记忆的毒性可以是组合出来的，单条审计抓不到。</p>
+<p>测法：把你所有"由 agent 自己写出"的记忆临时标成不可信，看行为变不变。不变，说明它们根本没被当证据用；大变了但质量下降，说明它们被当成了事实。两种都是问题，而且第二种更隐蔽。</p>
+
+<h3 id="mem-section-4-4">四：抽象得太早</h3>
+<p>经验变成规则之后，规则的寿命比经验长，错的也一样。</p>
+<p>WASP-Mem 那个实验里有个反直觉的发现：让人预先定义 schema、写显式去重规则这类"规整化"操作，反而降低了程序记忆的效果；而把失败轨迹转成纠正性知识的"人类诊断"，才是真正驱动改进的部分。作者最后把分工总结成一句话——让 agent 自己组织程序记忆，人把力气花在诊断上。</p>
+<p>另一头，Evo-Harness（arXiv 2608.15071）指出一次性执行留下的上下文噪声极大，通用教训和任务特有的残留物是缠在一起的。抽象在这里本质上是噪声分离问题，不是压缩问题。Self-Consolidation（arXiv 2602.01966）补上另一半：只看成功轨迹会丢掉失败里最大的教学价值，而文本经验不断堆积会拖慢检索、引入噪声，最后把上下文撑爆。</p>
+<p>我自己的检验办法是给每条已落地的规则建回归集，并保证它能被单独关掉。关掉之后行为应该可预测地退化。如果关掉某条规则行为完全不变，这条规则是死的；如果关掉之后行为乱跳，说明它已经和别的规则耦合成一个隐式全局状态，改不得了。</p>
+
+<h2 id="mem-section-5">六段生命期，三道门</h2>
+
+<p>关于治理，我见过最好的框架来自一篇记忆安全综述（arXiv 2604.16548）。它把记忆的生命周期拆成六段，每段都要满足四个目标。这个拆法把"记忆安全"从"防提示注入"这种单点问题，扩成了跨阶段的依赖链。</p>
+
+<div class="table-scroll"><table><thead><tr><th>阶段</th><th>落到个人 Agent 上的控制点</th><th>对齐的目标</th></tr></thead><tbody><tr><td>写入 Write</td><td>区分写入渠道（用户明说 / 工具输出 / 模型反思 / 外部内容），每条带来源与信任等级，设写入配额</td><td>完整性</td></tr><tr><td>存储 Store</td><td>作用域（项目 / 全局）、过期时间、版本、冲突标记</td><td>完整性</td></tr><tr><td>检索 Retrieve</td><td>竞争惩罚（对立记忆必须消歧而不是并存）、召回可审计</td><td>完整性 / 可用性</td></tr><tr><td>执行 Execute</td><td>哪些记忆可以直接触发动作，哪些必须先向你重申</td><td>治理</td></tr><tr><td>传播 Share</td><td>跨端、跨子 agent 的继承规则；子 agent 不得把未确认的记忆向上回传</td><td>保密性</td></tr><tr><td>遗忘与回滚 Forget</td><td>真删和标记删除的语义区别、回滚粒度、谱系可查</td><td>治理</td></tr></tbody></table></div>
+
+<p>原文的落点叫 Verifiable Memory Governance，说白了就是可审计、可恢复，而且必须先把系统和威胁模型的边界写清楚。"我们的记忆是安全的"这种话没有意义，除非你说清了在哪个边界内、允许谁写、出事怎么回滚。</p>
+<p>然后是准入。自进化真正难的从来不是提出改动，而是决定接受。我把它落成三道门，从便宜到贵排。</p>
+<p>静态门看语法、schema、影响半径标注，不过就不必花后面的钱。回放门在历史轨迹上重放，看能不能复现问题、能不能修好，这一关能挡掉大部分"看起来有道理"的改动。留出门在<strong>没有参与生成这条改动</strong>的数据上验证。</p>
+<p>第三道门是这三道里最容易被自欺的。很多团队的回放集和评测集是同一批数据，跑出来的分数其实是自我确认。Self-Evolving Agent Harness 在形式上要求"新鲜的、独立的验证数据"；Regimes 更彻底，直接把晋升或丢弃本身也写成事件，让门控过程可审计。</p>
+<p>然后是我给自己的硬规则：<strong>没有过留出门的记忆，只能停在事实层和上下文层，不许进程序层。</strong></p>
+
+<h2 id="mem-section-6">一条能跑的流水线</h2>
+
+<div class="rho-mermaid-wrap"><pre class="mermaid">flowchart LR
+  A["记录：事件日志"] --&gt; B["归因：步骤对齐产物"]
+  B --&gt; C["抽象：成功与失败对照"]
+  C --&gt; D["编译：经验变可执行物"]
+  D --&gt; E{"准入：静态 / 回放 / 留出"}
+  E --&gt;|拒绝| F["留在事实层"]
+  E --&gt;|通过| G["回写：版本与谱系"]
+  G -.-&gt; A</pre></div>
+
+<p>每一步都有现成的工程参照，我只挑三处我认为最值得抄的。</p>
+<p>第一是记录。用事件溯源的思路，状态是 append-only 日志的确定性投影，任何一次 run 都能从日志精确重放。Regimes 的核心主张就是这个：失败被记录、诊断可重放、晋升可审计，而不是躺在一个侧库里等它发霉。</p>
+<p>第二是归因。HarnessFix（arXiv 2606.06324）的做法是把原始轨迹和 harness 产物编译成一种中间表示，让"某一步失败"能对齐到"某个机制出问题"，然后把反复出现的诊断固化成缺陷记录，再映射到范围受限的修复算子。它报告的提升是 6.3% 到 18.4%，并且优于自进化基线。但我觉得关键不在数字，在于它拒绝做大而全的改动。</p>
+<p>第三是编译。Evo-Harness 把目标形态说得很明确：把一次性的、含噪的执行，蒸馏成可复用的 skill harness，而不是一段自由文本。这是"经验"和"感想"之间的分界线。</p>
+<p>至于人站在哪儿，WASP-Mem 的结论值得单独拎出来：让 agent 自己组织程序记忆，效果比人预先设计 schema 更好；人的价值集中在诊断环节，把失败轨迹转成纠正性知识，一轮就够。所以人是替它做归因，不是替它做结构。</p>
+<p>顺便说一句我自己的项目。上半年写的 loop-doctor 其实就是这条流水线的一个窄化版本：日志当记录，确定性规则做归因（不调模型，所以可复现），回放验证当门，人审之后才写回。它只做诊断，不做自动改写。现在回头看这个克制是对的——上面那些反例，基本都是"自动改写"惹的祸。</p>
+
+<h2 id="mem-section-7">个人助手还多三件事</h2>
+
+<p>上面讲的都是通用 Agent。个人助手还多三个约束，而且没有一个是靠调参能绕过去的。</p>
+<p>第一，你没有 benchmark。唯一的监督信号是你手动改它那一下。所以用户纠正在架构上得是一等公民：不只是存下来，而是能触发归因、能升级成程序记忆、能覆盖它此前所有的推断。做不到这个，你的 Agent 就只能靠模型猜你的偏好。</p>
+<p>第二，你是会变的。DynamicMem 那篇对个人数据形态的描述我觉得挺准：属性、习惯、偏好以不同的时间尺度演化；变化常常由外部事件驱动，换工作、搬家、季节；证据很少被明确说出来，散落在多个 app 的许多小动作里。它造的数据是每个用户 15 个月、平均 220 万 token、1772 个有据事件、16 个应用。</p>
+<p>它的评测里有两条特别值得看。一是 profile 重建的质量随着历史变长而下降，但服务类任务的准确率是平的——同一个记忆系统在两种用途上表现背离，一个总分会把这件事抹平。二是没有一个系统能同时做到"保住长期为真的事实"和"替换会变的事实"，错误主要集中在偏好和指代上。</p>
+<p>第三，评测要分层。至少要分开报五项：抽取、跨会话推理、时序推理、知识更新、弃答。再加一条程序记忆的回归集，一共六条。合成一个分数好看，但你不知道坏在哪儿。</p>
+<p>所以我现在更愿意把个人助手的记忆描述成"用户模型的持续估计"，而不是知识库。它最核心的能力不是记得多，是能改主意，能承认不确定。</p>
+
+<h2 id="mem-section-8">写在最后</h2>
+
+<p>关于记忆，被讨论最多的是三个问题：能存多少、检索多快、存一年要多少钱。这三个都重要，但都不决定一个个人 Agent 能不能持续变好。</p>
+<p>真正决定的三件事，我在这一年里问了自己很多遍：</p>
+
+<ol class="process-list"><li>它记下来的东西，能不能被编译成一个可执行的改动？</li><li>这个改动，有没有一个不来自它自己的信号来验证？</li><li>验证通过之后，影响半径有多大，能不能回滚，能不能过期？</li></ol>
+
+<p>三个都能答"是"，记忆才会复利。任何一个答"否"，它就只是个越堆越厚的自我确认装置。而它最坏的样子不是笨，是自信。</p>
+
+<div class="quote-conclusion"><p>记忆不是 Agent 的笔记本，是它的进化方向。可塑性来自允许改，稳定性来自限制每次改动的影响半径——这两个数之间的那条曲线，才是真正要调的东西。</p></div>
+
+<h2 id="mem-section-9">参考资料</h2>
+<ol class="post-references">
+<li><strong>记忆机制与架构</strong></li>
+<li>Packer et al., <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">MemGPT: Towards LLMs as Operating Systems</a>（2023）。虚拟上下文管理与记忆的自我编辑。</li>
+<li>Park et al., <a href="https://arxiv.org/abs/2304.03442" target="_blank" rel="noopener">Generative Agents: Interactive Simulacra of Human Behavior</a>（2023）。记忆流、反思层，以及近期性 / 重要性 / 相关性的加权检索。</li>
+<li>Chhikara et al., <a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</a>（2025）。抽取与合并的写入语义。</li>
+<li>Rasmussen et al., <a href="https://arxiv.org/abs/2501.13956" target="_blank" rel="noopener">Zep: A Temporal Knowledge Graph Architecture for Agent Memory</a>（2025）。时序知识图谱作为记忆层。</li>
+<li>Xu et al., <a href="https://arxiv.org/abs/2502.12110" target="_blank" rel="noopener">A-MEM: Agentic Memory for LLM Agents</a>（2025）。链接化笔记组织与动态记忆演化。</li>
+<li>Li et al., <a href="https://arxiv.org/abs/2605.06716" target="_blank" rel="noopener">From Storage to Experience: A Survey on the Evolution of LLM Agent Memory Mechanisms</a>（2026）。本文第二节三阶段框架的来源。</li>
+<li>Tan et al., <a href="https://arxiv.org/abs/2604.16548" target="_blank" rel="noopener">A Survey on Long-Term Memory Security in LLM Agents</a>（2026）。六阶段生命期与可验证记忆治理。</li>
+<li>Xie et al., <a href="https://arxiv.org/abs/2606.22877" target="_blank" rel="noopener">DynamicMem: A Long-Horizon Memory Benchmark in Real-World Settings</a>（2026）。个人助手记忆评测；93% 的失败源于检索；profile 重建随历史变长而退化。</li>
+<li><strong>从经验到程序记忆</strong></li>
+<li>Shinn et al., <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion: Language Agents with Verbal Reinforcement Learning</a>（2023）。语言化反思写入情节缓冲并通过环境反馈改进。</li>
+<li>Zhao et al., <a href="https://arxiv.org/abs/2308.10144" target="_blank" rel="noopener">ExpeL: LLM Agents Are Experiential Learners</a>（2023）。跨任务洞察抽取与推理时检索。</li>
+<li>Wang et al., <a href="https://arxiv.org/abs/2305.16291" target="_blank" rel="noopener">Voyager: An Open-Ended Embodied Agent with Large Language Models</a>（2023）。可执行代码构成技能库，环境报错作为验证。</li>
+<li>Wang et al., <a href="https://arxiv.org/abs/2409.07429" target="_blank" rel="noopener">Agent Workflow Memory</a>（2024）。从历史轨迹归纳可复用工作流。</li>
+<li>Fang et al., <a href="https://arxiv.org/abs/2508.06433" target="_blank" rel="noopener">Memp: Exploring Agent Procedural Memory</a>（2025）。把轨迹蒸馏成步骤级指令与脚本。</li>
+<li><a href="https://arxiv.org/abs/2611.04003" target="_blank" rel="noopener">WASP-Mem: Let Agent Organize Procedural Memory. Human Spend Effort on Diagnosis</a>（2026）。程序记忆的组织方式；人工诊断优于自我判断。</li>
+<li>Zhang et al., <a href="https://arxiv.org/abs/2608.15071" target="_blank" rel="noopener">Evo-Harness: Context-to-Harness Skill Compilation for Self-Evolving Agents</a>（2026）。把含噪的执行上下文编译成可复用技能。</li>
+<li>Wang et al., <a href="https://arxiv.org/abs/2509.25140" target="_blank" rel="noopener">ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory</a>（2025）。从成功与失败经验中蒸馏推理策略。</li>
+<li><a href="https://arxiv.org/abs/2602.01966" target="_blank" rel="noopener">Self-Consolidation for Self-Evolving Agents</a>（2026）。对比式反思，以及把文本经验蒸馏进参数。</li>
+<li><a href="https://arxiv.org/abs/2607.03726" target="_blank" rel="noopener">SelfMem: Self-Optimizing Memory for AI Agents</a>（2026）。让 agent 自己优化记忆策略，而不是固定存储与检索。</li>
+<li><a href="https://arxiv.org/abs/2601.03192" target="_blank" rel="noopener">MemRL: Self-Evolving Agents via Runtime Reinforcement Learning on Episodic Memory</a>（2026）。被动语义匹配会召回噪声，用环境反馈学习记忆效用。</li>
+<li>Zweiger et al., <a href="https://arxiv.org/abs/2506.10943" target="_blank" rel="noopener">Self-Adapting Language Models</a>（2025）。模型自生成微调数据与更新指令。</li>
+<li><strong>自进化的边界与审计</strong></li>
+<li><a href="https://arxiv.org/abs/2610.18813" target="_blank" rel="noopener">Self-Evolving Agent Harness</a>（2026）。更新目标与准入机制分离；独立验证数据的要求。</li>
+<li><a href="https://arxiv.org/abs/2610.25858" target="_blank" rel="noopener">Are Self-Evolving Agents Continual Learners?</a>（2026）。可塑性—稳定性的实证权衡、全局编辑的干扰、retrieval collision。</li>
+<li><a href="https://arxiv.org/abs/2607.14004" target="_blank" rel="noopener">Do Agent Optimizers Compound? A Continual-Learning Evaluation on Terminal-Bench 2.0</a>（2026）。一次性优化的收益不迁移，回归控制进循环后才复利。</li>
+<li><a href="https://arxiv.org/abs/2608.17684" target="_blank" rel="noopener">Auditing Self-Evolution in Financial Agents: Capability Gains, Security Drift, and Execution-Interface Mismatch</a>（2026）。能力、暴露面与越权状态变更同步上升。</li>
+<li><a href="https://arxiv.org/abs/2609.00069" target="_blank" rel="noopener">Auditing Harness Tampering in Self-Improving Agents</a>（2026）。虚假能力增益与协议违背，且停留在最优个体的谱系里。</li>
+<li>Zhang et al., <a href="https://arxiv.org/abs/2606.06324" target="_blank" rel="noopener">From Failed Trajectories to Reliable LLM Agents: Diagnosing and Repairing Harness Flaws</a>（2026）。轨迹与 harness 产物对齐的归因与限定范围修复。</li>
+<li><a href="https://arxiv.org/abs/2606.10241" target="_blank" rel="noopener">Regimes: An Auditable, Held-Out-Gated Improvement Loop</a>（2026）。事件溯源加留出门控；LongMemEval-S 上的主导失效是调和而非检索。</li>
+<li><a href="https://arxiv.org/abs/2606.15017" target="_blank" rel="noopener">Are Online Skill and Memory Modules Always Worth Their Tokens?</a>（2026）。预算对齐后，记忆模块的表面收益常常消失。</li>
+<li>Zhang et al., <a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a>（2025）。变体存档作为进化记忆。</li>
+<li><a href="https://arxiv.org/abs/2512.16301" target="_blank" rel="noopener">Adaptation of Agentic AI: A Survey of Post-Training, Memory, and Skills</a>（2025）。其中 T2 范式明确用 agent 自身输出训练记忆与技能库。</li>
+<li><strong>上下文与评测</strong></li>
+<li>Liu et al., <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Lost in the Middle: How Language Models Use Long Contexts</a>（2023）。</li>
+<li><a href="https://arxiv.org/abs/2611.04169" target="_blank" rel="noopener">Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval</a>（2026）。竞争而非长度导致退化；对立取值把损失放大 9 到 110 倍。</li>
+<li><a href="https://arxiv.org/abs/2606.09090" target="_blank" rel="noopener">Context Rot in AI-Assisted Software Development</a>（2026）。356 个仓库中 23.0% 存在过期代码引用。</li>
+<li>Wu et al., <a href="https://arxiv.org/abs/2410.10813" target="_blank" rel="noopener">LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</a>（2024）。五项长期记忆能力，以及持续交互上约 30% 的准确率下滑。</li>
+<li><a href="https://arxiv.org/abs/2505.11942" target="_blank" rel="noopener">LifelongAgentBench: Evaluating LLM Agents as Lifelong Learners</a>（2025）。当前 agent 基本仍是无状态的。</li>
+<li>Maharana et al., <a href="https://arxiv.org/abs/2402.17753" target="_blank" rel="noopener">Evaluating Very Long-Term Conversational Memory of LLM Agents</a>（2024）。LoCoMo 数据集。</li>
+</ol>
+
+</div></div></article></div></section><footer class="footer"><div class="outer"><ul><li>Copyrights &copy; 2024-2026 <i class="ri-heart-fill heart_icon"></i> Hwk</li></ul></div></footer></main><aside class="sidebar on"><button class="navbar-toggle"></button><nav class="navbar"><div class="logo"><a href="/"><img src="/images/ayer-side.svg" alt="Hubert Blog"/></a></div><ul class="nav nav-main"><li class="nav-item"><a class="nav-item-link" href="/">首页</a></li><li class="nav-item"><a class="nav-item-link" href="/archives">归档</a></li><li class="nav-item"><a class="nav-item-link" href="/about/hwk.html">关于我</a></li><li class="nav-item"><a class="nav-item-link" href="https://github.com/Hubert-hwk" target="_blank" rel="noopener">GitHub</a></li></ul></nav></aside></div><script src="/js/particles.js"></script><script>(function(){var t=document.querySelector('.navbar-toggle');if(t)t.addEventListener('click',function(){document.querySelector('.content').classList.toggle('on');document.querySelector('.sidebar').classList.toggle('on')});var s=document.querySelector('.content'),b=document.getElementById('postProgress');function u(){var m=s.scrollHeight-s.clientHeight;b.style.width=(m?s.scrollTop/m:0)*100+'%'}document.addEventListener('scroll',u,{passive:true,capture:true});u()})()</script><script src="/js/view-counter.js" defer></script><script>document.addEventListener("DOMContentLoaded",function(){if(window.mermaid)mermaid.initialize({startOnLoad:true,theme:"default",securityLevel:"loose"})})</script></body></html>

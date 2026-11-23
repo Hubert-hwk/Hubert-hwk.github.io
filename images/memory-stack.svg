@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="mt md">
+  <title id="mt">个人 Agent 记忆栈：存储、反思、经验三个阶段，经过三道准入门后版本化回写</title>
+  <desc id="md">左侧三层记忆自下而上从存储到反思到经验，右侧为静态、回放、留出三道准入门，通过后带版本号回写进经验层。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#141032"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b93b8"/>
+    </marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a78bfa"/>
+    </marker>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <circle cx="1500" cy="60" r="300" fill="#4c1d95" opacity="0.16"/>
+  <circle cx="110" cy="850" r="260" fill="#1e3a8a" opacity="0.2"/>
+
+  <g font-family="'PingFang SC','Noto Sans SC','Source Han Sans SC',system-ui,sans-serif">
+    <text x="96" y="104" fill="#e8eaf6" font-size="42" font-weight="700">记忆栈与准入</text>
+    <text x="96" y="146" fill="#8b93b8" font-size="21">模型权重不动，改的是它外面那层东西</text>
+
+    <!-- experience -->
+    <rect x="96" y="240" width="470" height="132" rx="18" fill="#160f33" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="96" y="240" width="8" height="132" rx="4" fill="#a78bfa"/>
+    <text x="130" y="288" fill="#ddd6fe" font-size="30" font-weight="700">经验</text>
+    <text x="196" y="287" fill="#8b93b8" font-size="17">Experience</text>
+    <text x="130" y="324" fill="#c7cbe3" font-size="20">步骤指令 · 脚本 · workflow</text>
+    <text x="130" y="354" fill="#a78bfa" font-size="18">验证方式：跑得通吗</text>
+
+    <!-- reflection -->
+    <rect x="96" y="396" width="470" height="132" rx="18" fill="#101a35" stroke="#3b5bdb" stroke-width="2"/>
+    <rect x="96" y="396" width="8" height="132" rx="4" fill="#60a5fa"/>
+    <text x="130" y="444" fill="#dbeafe" font-size="30" font-weight="700">反思</text>
+    <text x="196" y="443" fill="#8b93b8" font-size="17">Reflection</text>
+    <text x="130" y="480" fill="#c7cbe3" font-size="20">摘要 · 洞察 · 策略</text>
+    <text x="130" y="510" fill="#60a5fa" font-size="18">验证方式：对不对</text>
+
+    <!-- storage -->
+    <rect x="96" y="552" width="470" height="132" rx="18" fill="#0d1424" stroke="#475569" stroke-width="2"/>
+    <rect x="96" y="552" width="8" height="132" rx="4" fill="#94a3b8"/>
+    <text x="130" y="600" fill="#e2e8f0" font-size="30" font-weight="700">存储</text>
+    <text x="196" y="599" fill="#8b93b8" font-size="17">Storage</text>
+    <text x="130" y="636" fill="#c7cbe3" font-size="20">轨迹 · 事实 · 对话记录</text>
+    <text x="130" y="666" fill="#94a3b8" font-size="18">验证方式：有没有</text>
+
+    <!-- upward progression -->
+    <path d="M566 672 L566 578" stroke="#8b93b8" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+    <path d="M566 516 L566 422" stroke="#8b93b8" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+
+    <!-- gate -->
+    <rect x="700" y="312" width="420" height="300" rx="22" fill="#0c1530" stroke="#334155" stroke-width="2"/>
+    <text x="740" y="364" fill="#e8eaf6" font-size="24" font-weight="700">准入：三道门</text>
+    <g font-size="19">
+      <rect x="740" y="398" width="340" height="52" rx="12" fill="#101c3a" stroke="#3b4a6b"/>
+      <text x="764" y="431" fill="#cbd5e1">① 静态</text>
+      <text x="884" y="431" fill="#7c8aa8" font-size="16">语法 · 影响半径</text>
+
+      <rect x="740" y="464" width="340" height="52" rx="12" fill="#101c3a" stroke="#3b4a6b"/>
+      <text x="764" y="497" fill="#cbd5e1">② 回放</text>
+      <text x="884" y="497" fill="#7c8aa8" font-size="16">能否复现并修复</text>
+
+      <rect x="740" y="530" width="340" height="52" rx="12" fill="#0e2a22" stroke="#10b981"/>
+      <text x="764" y="563" fill="#a7f3d0">③ 留出</text>
+      <text x="884" y="563" fill="#6ee7b7" font-size="16">未参与生成的数据</text>
+    </g>
+
+    <path d="M566 318 L700 372" stroke="#8b93b8" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+    <text x="592" y="306" fill="#8b93b8" font-size="17">候选改动</text>
+
+    <!-- write back into experience -->
+    <path d="M1120 452 H1372 V206 H470 V232" stroke="#a78bfa" stroke-width="3" fill="none" stroke-dasharray="10 8" marker-end="url(#arb)"/>
+    <rect x="1150" y="478" width="184" height="88" rx="14" fill="#1b1240" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="1242" y="514" fill="#c4b5fd" font-size="21" text-anchor="middle">版本化回写</text>
+    <text x="1242" y="544" fill="#8b93b8" font-size="16" text-anchor="middle">可回滚 · 可过期</text>
+    <text x="600" y="190" fill="#a78bfa" font-size="17">只有过了门，才能往上长一层</text>
+
+    <!-- bottom -->
+    <path d="M96 762 H1504" stroke="#2a3350" stroke-width="2"/>
+    <text x="96" y="822" fill="#8b93b8" font-size="20">可塑性来自「允许改」</text>
+    <circle cx="392" cy="815" r="4" fill="#4b5570"/>
+    <text x="416" y="822" fill="#8b93b8" font-size="20">稳定性来自「限制每次改动的影响半径」</text>
+  </g>
+</svg>

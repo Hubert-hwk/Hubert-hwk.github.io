@@ -4,12 +4,19 @@
   <subtitle>记录 AI 工程、自动化与个人成长</subtitle>
   <link href="https://hubert-hwk.github.io/atom.xml" rel="self"/>
   <link href="https://hubert-hwk.github.io/"/>
-  <updated>2026-09-08T00:00:00.000Z</updated>
+  <updated>2026-11-24T00:00:00.000Z</updated>
   <id>https://hubert-hwk.github.io/</id>
   <author>
     <name>Hwk</name>
   </author>
   <generator uri="https://hexo.io/">Hexo</generator>
+  <entry>
+    <title>个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环</title>
+    <link href="https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/"/>
+    <id>https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/</id>
+    <published>2026-11-24T00:00:00.000Z</published><updated>2026-11-24T00:00:00.000Z</updated>
+    <summary type="html">记忆不是存进去就会生效。从存储、反思到经验三个阶段，四类失效，六段生命期与三道准入门，以及为什么自进化的收益经常搬不走。</summary>
+  </entry>
   <entry>
     <title>为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</title>
     <link href="https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/"/>
@@ -23,6 +30,13 @@
     <id>https://hubert-hwk.github.io/2026/09/08/evolving-agents-in-the-dark/</id>
     <published>2026-09-08T00:00:00.000Z</published><updated>2026-09-08T00:00:00.000Z</updated>
     <summary type="html">没有标准答案时，Agent 如何从历史轨迹的分歧中改进 Instructions、Skills 与 Tools？深度拆解微软 RHO 的 Coreset、Group Rollout、候选 Harness 和自我偏好门控。</summary>
+  </entry>
+  <entry>
+    <title>Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier</title>
+    <link href="https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/"/>
+    <id>https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/</id>
+    <published>2026-08-27T00:00:00.000Z</published><updated>2026-08-27T00:00:00.000Z</updated>
+    <summary type="html">不只看最终答案：从离散裁判到连续概率验证，如何选择 Agent 轨迹、观察过程进度，并把奖励变密。</summary>
   </entry>
   <entry>
     <title>把数学、代码、对话和工具装进一个基模：后训练能力整合的四条路线</title>

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>个人 Agent 自进化的记忆工程：存储—反思—经验三阶段、四类失效与治理闭环</title>
+    <url>/2026/11/24/personal-agent-memory-engineering/</url>
+    <content><![CDATA[<p>记忆不是存进去就会生效。它得被挑出来、被理解，再被转成能改变下一次行为的东西；这条链上任何一环断了，记忆库就只是个越来越厚的附件。</p><h2>三个阶段</h2><p>存储段验证「有没有」，反思段验证「对不对」，经验段验证「跑不跑得通」。只有能编译成可执行物的记忆，才配自动进化—— Voyager 的技能是代码，所以环境能判对错；一条「以后要更谨慎」没有任何环境能判，只能由模型自己表决。</p><h2>四类失效</h2><p>召回到了却没用对（DynamicMem 称 93% 的失败源于检索，Regimes 发现主导失效是调和）；冲突记忆比长上下文致命得多（对立取值把损失放大 9 到 110 倍）；自己写自己信（harness 篡改与多轮自我判断不如一轮人工诊断）；抽象得太早（预定义 schema 反而降效）。</p><h2>治理</h2><p>六段生命期×四个目标，配上静态、回放、留出三道准入门：没过留出门的记忆只能停在事实层，不许进程序层。</p>]]></content>
+  </entry>
+  <entry>
     <title>为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</title>
     <url>/2026/09/08/llm-agent-harness-runtime/</url>
     <content><![CDATA[<p>LLM 是演员，Agent Harness 是导演与编剧，Agent Runtime 是片场、场务和制片系统。模型做决定，Harness 塑造决定，Runtime 承担决定的现实后果。</p><h2>三个层次</h2><p>LLM 提供理解、推理、生成与工具调用意图；Harness 组织 instructions、tools、context、skills、loop 和 guardrails；Runtime 提供状态、权限、沙箱、工具执行、队列、超时、追踪、检查点和恢复。</p><h2>一次任务如何运行</h2><p>Runtime 创建 run 与工作区，Harness 组装上下文交给 LLM，模型提出动作，Runtime 校验并执行，再把真实 observation 送回下一轮。文章还给出模型、Harness 与 Runtime 的分层排障方法。</p>]]></content>
