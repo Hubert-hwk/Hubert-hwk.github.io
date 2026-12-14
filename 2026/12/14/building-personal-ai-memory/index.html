@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-hans"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="在 AI 时代，数据尤其是自己的数据很宝贵。结合我开源的 Home Audio Brain 项目，聊聊为什么要把记录方式从打字写笔记扩充到声音和日常对话，沉淀自己的个人记忆宝库。"/>
+<title>不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目 | Hubert Blog</title>
+<link rel="canonical" href="https://hubert-hwk.github.io/2026/12/14/building-personal-ai-memory/"/>
+<meta property="og:type" content="article"/><meta property="og:locale" content="zh_CN"/><meta property="og:site_name" content="Hubert Blog"/>
+<meta property="og:title" content="不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目"/><meta property="og:description" content="结合 Home Audio Brain 项目，聊聊在 AI 时代如何用声音、对话和日常碎片扩充个人数据资产，沉淀属于自己的记忆宝库。"/>
+<meta property="og:url" content="https://hubert-hwk.github.io/2026/12/14/building-personal-ai-memory/"/><meta property="og:image" content="https://hubert-hwk.github.io/images/personal-ai-memory-cover.jpg"/>
+<meta property="article:published_time" content="2026-12-14"/><meta name="twitter:card" content="summary_large_image"/>
+<link rel="shortcut icon" href="/favicon.ico"/><link rel="stylesheet" href="/dist/main.css"/><link rel="stylesheet" href="/css/fonts/remixicon.css"/><link rel="stylesheet" href="/css/custom.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目","datePublished":"2026-12-14","author":{"@type":"Person","name":"Hwk"},"image":"https://hubert-hwk.github.io/images/personal-ai-memory-cover.jpg","mainEntityOfPage":"https://hubert-hwk.github.io/2026/12/14/building-personal-ai-memory/"}</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body><div id="app"><main class="content on"><div class="post-progress"><span id="postProgress"></span></div><section class="outer post-layout"><div class="post-body"><article class="article article-type-post" itemscope itemprop="blogPost"><div class="article-inner">
+<header class="article-header post-hero"><p class="post-hero__eyebrow">个人记忆 · Home Audio Brain · 数据资产</p><h1 class="article-title" itemprop="name">不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目</h1><p class="post-hero__sub">把声音、对话和日常碎片变成可检索的个人记忆宝库。记录我在 AI 时代对个人数据资产的思考，以及 Home Audio Brain 是怎么落地的。</p><div class="post-hero__meta"><span class="post-hero__meta-item"><i class="ri-calendar-line"></i>2026-12-14</span><span class="post-hero__meta-item"><i class="ri-file-text-line"></i>约 3800 字</span><span class="post-hero__meta-item"><i class="ri-time-line"></i>阅读约 10 分钟</span><span class="post-hero__tag">Home Audio Brain</span><span class="post-hero__tag">Personal Memory</span><span class="post-hero__tag">MCP</span></div></header>
+<div class="article-entry layers-entry" itemprop="articleBody">
+
+<p>人的信息输出方式，第一是思想，第二就是说话。但过去这么多年，我们记录自己的方式几乎只有一种：坐下来，打开电脑或手机，一个字一个字地敲。</p>
+
+<p>靠打字写笔记、写日记的摩擦成本太高了。很多真正鲜活的想法，往往发生在散步时、通勤路上、和朋友吃饭聊天或者讨论问题的时候——等回到电脑前，早就忘得差不多了。前阵子我写了 <a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">Home Audio Brain</a>，就是想把这件事换一种做法，也顺便借这篇博客聊聊我为什么觉得「沉淀个人记忆」在 AI 时代特别重要。</p>
+
+<figure class="post-visual post-visual--seamless"><img src="/images/personal-ai-memory-cover.jpg" alt="把日常声音和灵感碎片沉淀成个人记忆宝库" width="1600" height="900" loading="eager"/><figcaption>图 1：把日常说话的声音和想法碎片，沉淀进属于自己的个人记忆宝库。</figcaption></figure>
+
+<div class="post-callout"><p><strong>我想表达的立意：</strong>在 AI 时代，模型和算力会越来越像水电一样普惠，真正宝贵、也真正属于你自己的差异化资源，是<strong>你自己的个人数据资产</strong>。扩充原本只靠打字输入的记录方式，把声音、日常对话、随手笔记都接进来，整理成长期可用的记忆宝库——这是我觉得每个人都可以为自己做的事。</p></div>
+
+<h2 id="hab-why">一、为什么在 AI 时代，要专门建自己的记忆宝库？</h2>
+
+<p>如果只是为了“写几篇备忘录”，传统笔记软件已经够用了。但我觉得在 AI 时代，个人记录的意义变了，至少有三点：</p>
+
+<ul>
+  <li><strong>个人数据是最值得攒的资产：</strong>你每天聊过什么、关注什么、做过什么判断、和朋友交换过哪些好点子，这些信息一旦流失就再也找不回来了。把它们留下来并整理成结构化数据，你的个人数据资产才会越积越厚。</li>
+  <li><strong>把录入的摩擦力降到最低：</strong>写笔记需要专门腾出一段整块时间，说话和日常交流却是全天候自然发生的。如果能用语音、对话顺手记录，记录这件事才不会总是半途而废。</li>
+  <li><strong>让所有 AI 工具都能理解你：</strong>把记忆整理成开放的本地数据之后，它不再只是写给自己翻看的日记，也能通过标准接口喂给电脑上的各种 AI Agent，让它们真正带着你的背景来帮你干活，而不是每次都从零开始。</li>
+</ul>
+
+<figure class="post-visual post-visual--seamless"><img src="/images/personal-ai-memory-pipeline.jpg" alt="从单一打字扩充到声音、对话和笔记的多模态个人记忆流转" width="1600" height="900" loading="lazy"/><figcaption>图 2：不再局限于键盘打字，把声音、对话与零散笔记汇入本地记忆库，再按需接通本机所有 AI Agent。</figcaption></figure>
+
+<h2 id="hab-how">二、Home Audio Brain 是怎么做的</h2>
+
+<p>沿着这个想法，我在 <a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">home-audio-brain</a> 里搭了一套<strong>语音优先的个人全天候记忆与 AI 自动化分析管线</strong>（支持 Ubuntu 和 Windows 双平台，零商业订阅，数据全部留在本地）。</p>
+
+<p>整个思路很简单：用轻量的硬件（比如夹在衣领上只有十几克的 DJI Mic Mini 2S 发射器，开启 32-bit float 机内录音）或者手机录音，把日常的声音无感收进来，再由本地后端自动完成清洗、识别、分场景整理和入库，整条管线分为四步：</p>
+
+<figure class="post-visual post-visual--seamless"><img src="/images/home-audio-brain-pipeline.jpg" alt="Home Audio Brain 个人语音记忆管线：无感采集、识别与声纹、四场景分流、记忆宝库与本地 MCP" width="1600" height="900" loading="lazy"/><figcaption>图 3：Home Audio Brain 的四步处理管线，最终通过本地 MCP 接通所有 AI Agent。</figcaption></figure>
+
+<h3 id="hab-step-1">1. 无感采集与全量留存</h3>
+<p>硬件插上电脑后，<code>pull-usb</code> 会自动识别设备并把新录音拉进 <code>data/inbox/</code>，严格采用「只拷不删 + <code>.part</code> 原子落盘 + MD5 幂等跳过」，保证原始数据不丢不重。进来之后先过一遍 FFmpeg 预处理，一路转成 16kHz WAV 给识别模型用，另一路压成 24kHz Opus 长期归档。</p>
+
+<h3 id="hab-step-2">2. 多人声纹分离：分清谁说了什么</h3>
+<p>日常录音里不可能只有自己一个人说话。管线里接了 Silero VAD 做语音切片、SenseVoiceSmall 做中文转写，再用 CAM++ 做声纹分离——提前注册好本人 <code>[我]</code> 和常用联系人（家人、朋友、同事）的声纹后，对话记录会自动标出说话人；遇到置信度在模糊区间的声音，宁可标成 <code>[UNKNOWN]</code> 也不硬猜误标。</p>
+
+<h3 id="hab-step-3">3. 四类场景自动分流 + 口头打标</h3>
+<p>不同场合说的话，整理方式完全不一样。所以我把输出拆成了四个场景模板，自动路由：</p>
+
+<div class="table-scroll"><table><thead><tr><th>场景</th><th>对应日常</th><th>自动沉淀成什么</th></tr></thead><tbody><tr><td><code>monologue</code>（独白闪念）</td><td>散步、运动时的自言自语</td><td>提炼核心想法、情绪状态、行动念头与一句话日记</td></tr><tr><td><code>social</code>（生活交流）</td><td>和朋友吃饭、聚会、闲聊</td><td>记录场景氛围、有趣的话题或推荐（比如书/店/电影）、人物细节</td></tr><tr><td><code>meeting</code>（深度讨论）</td><td>工作沟通、学习讨论</td><td>整理核心共识、承诺的待办事项、关键事实与信息</td></tr><tr><td><code>ambient</code>（零碎留档）</td><td>很短的日常碎片段或环境对话</td><td>极简留档，不强行编造待办，但依然保留全文检索能力</td></tr></tbody></table></div>
+
+<p>另外我还加了一个特别顺手的小设计——<strong>口头打标（Voice Bookmarks）</strong>。散步或聊天时只要随口说一句「记一下」「灵感」「待办」「别忘了」「重点是」，后端会自动把那一段置顶高亮并写入记忆库。如果片段里命中了私密关键词，也会强制路由到本地 Ollama 处理，不走云端 API。</p>
+
+<h3 id="hab-step-4">4. 合成每日语音日记，并接通所有 AI Agent</h3>
+<p>每天结束时，一条命令就能把当天所有零散的语音片段自动合成为一篇《每日语音日记》（<code>vault/daily/YYYY-MM-DD.md</code>），里面带 Obsidian 的 <code>[[双链]]</code> 方便顺藤摸瓜翻回原始录音转写。对我这种平时很难坚持每天坐下来写日记的人来说，这等于把“写日记”变成了每天自然说话的副产品。</p>
+<p>同时，所有整理好的内容都会写进本地的 <code>SQLite FTS5</code> 中文全文检索库，并通过一个<strong>零外部依赖的本地 stdio MCP Server</strong> 暴露出来（<code>search_voice_memory</code>、<code>get_day_memories</code>、<code>list_recent_memories</code>、<code>get_memory_stats</code>）。这样一来，无论是 Antigravity、Claude Code、Codex 还是 Cursor，都可以直接检索我的个人长期记忆。</p>
+
+<h2 id="hab-next">三、接下来还会继续往哪里扩</h2>
+
+<p><code>Home Audio Brain</code> 只是我搭建“个人记忆宝库”的第一步，先解决了“用声音无感记录”这件事。这个项目我还会继续做下去，接下来大概有三个方向想慢慢补齐：</p>
+
+<ol class="process-list">
+  <li><strong>把更多录入方式汇到一起：</strong>除了声音，以后也想把日常随手记的文字笔记、和 AI 的有价值对话、甚至零散的文档和截图统一接进来，让各种形态的个人输入都能汇进同一个记忆库。</li>
+  <li><strong>更省心的 7×24 运行与同步：</strong>把小主机常驻部署、手机端 Syncthing 自动同步和冷热分层备份跑稳，真正做到录完就不用管，晚上自动在日记里看到整理好的内容。</li>
+  <li><strong>让记忆从“能搜到”走向“帮我思考”：</strong>当几个月的个人数据攒下来之后，不仅能按关键词搜，还能按时间线和主题帮你梳理：最近反复提到什么想法、哪些事情前后产生了联系。</li>
+</ol>
+
+<div class="quote-conclusion"><p>在 AI 时代，数据真的很宝贵，尤其是你自己的数据。与其把记录自己的方式限制在敲键盘写笔记上，不如借助 AI 把声音、对话和日常碎片都留下来，一点点沉淀成属于自己的记忆宝库——这件事，每个人都可以从现在开始做。</p></div>
+
+<p>项目代码已经开源在 <a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">GitHub · home-audio-brain</a>，纯 CPU 即可运行。如果你也在折腾类似的个人记忆或个人数据工具，欢迎去仓库里看看，或者发邮件到 <a href="mailto:hewenkang@mail.ustc.edu.cn">hewenkang@mail.ustc.edu.cn</a> 交流想法。</p>
+
+</div></div></article></div></section><footer class="footer"><div class="outer"><ul><li>Copyrights &copy; 2024-2026 <i class="ri-heart-fill heart_icon"></i> Hwk</li></ul></div></footer></main><aside class="sidebar on"><button class="navbar-toggle"></button><nav class="navbar"><div class="logo"><a href="/"><img src="/images/ayer-side.svg" alt="Hubert Blog"/></a></div><ul class="nav nav-main"><li class="nav-item"><a class="nav-item-link" href="/">首页</a></li><li class="nav-item"><a class="nav-item-link" href="/archives">归档</a></li><li class="nav-item"><a class="nav-item-link" href="/about/hwk.html">关于我</a></li><li class="nav-item"><a class="nav-item-link" href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul></nav></aside></div><script src="/js/particles.js"></script><script>(function(){var t=document.querySelector('.navbar-toggle');if(t)t.addEventListener('click',function(){document.querySelector('.content').classList.toggle('on');document.querySelector('.sidebar').classList.toggle('on')});var s=document.querySelector('.content'),b=document.getElementById('postProgress');function u(){var m=s.scrollHeight-s.clientHeight;b.style.width=(m?s.scrollTop/m:0)*100+'%'}document.addEventListener('scroll',u,{passive:true,capture:true});u()})()</script><script src="/js/view-counter.js" defer></script><script>document.addEventListener("DOMContentLoaded",function(){if(window.mermaid)mermaid.initialize({startOnLoad:true,theme:"default",securityLevel:"loose"})})</script></body></html>

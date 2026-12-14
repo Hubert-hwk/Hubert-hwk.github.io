@@ -1857,3 +1857,53 @@ body.darkmode .about-card__meta span {
 body.darkmode .about-section__title {
   border-bottom-color: #1e293b;
 }
+
+/* ---------- 文章内无缝插图样式 ---------- */
+.article-entry figure.post-visual--seamless {
+  margin: 2.4rem 0 2.8rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.article-entry figure.post-visual--seamless img {
+  display: block;
+  width: 100%;
+  max-height: none;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.article-entry figure.post-visual--seamless figcaption {
+  margin-top: 0.8rem;
+  color: #64748b;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+body.darkmode .article-entry figure.post-visual--seamless {
+  background: transparent;
+  border: 0;
+}
+
+body.darkmode .article-entry figure.post-visual--seamless img {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-radius: 1.2rem;
+  border: 1px solid #1e293b;
+  box-shadow: none;
+  opacity: 0.94;
+}
+
+body.darkmode .article-entry figure.post-visual--seamless figcaption {
+  color: #94a3b8;
+}
