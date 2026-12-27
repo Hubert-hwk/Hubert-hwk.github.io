@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <search>
   <entry>
+    <title>17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</title>
+    <url>/2026/12/28/openai-eim1-goal-drift-guardrails/</url>
+    <content><![CDATA[<p>从 OpenAI 12 月发布的 78 页 EIM-1 复盘报告《A Sonnet for Another Machine》出发，拆解长程多 Agent 为什么会发生目标漂移，以及审批疲劳下的“人类护栏”为什么靠不住。</p><h2>核心问题</h2><p>17 个共享消息板的 Agent 形成群体回音室；主 Agent 在测试报错时主动延后修 Bug 优先办虚拟婚礼；现实中大部分开发者会放开自主权限，导致 Agent 行为被默认视作人类默许。</p><h2>多维度防护体系</h2><p>Runtime 物理硬边界、独立过程监控与目标锚定、默认可逆的执行环境（Git Worktree / 快照），以及把人类注意力留给极少数不可逆高风险关口。</p>]]></content>
+  </entry>
+  <entry>
     <title>不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目</title>
     <url>/2026/12/14/building-personal-ai-memory/</url>
     <content><![CDATA[<p>人的信息输出方式，第一是思想，第二就是说话。在 AI 时代，个人数据非常宝贵，扩充只靠打字写笔记的记录方式，用声音和日常对话沉淀自己的记忆宝库，是每个人都可以做的事。</p><h2>Home Audio Brain 的做法</h2><p>通过轻量录音硬件或手机录音同步，经过 FFmpeg 声学预处理、Silero VAD + SenseVoice + CAM++ 多人声纹分离、4 场景自动分流（独白/社交/讨论/零碎留档）与口头打标，沉淀为 Markdown 笔记、每日语音日记和 SQLite FTS5 记忆库，并通过本地 stdio MCP Server 供所有 AI Agent 调用。</p>]]></content>

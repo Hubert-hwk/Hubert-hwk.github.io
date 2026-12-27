@@ -4,12 +4,19 @@
   <subtitle>记录 AI 工程、自动化与个人成长</subtitle>
   <link href="https://hubert-hwk.github.io/atom.xml" rel="self"/>
   <link href="https://hubert-hwk.github.io/"/>
-  <updated>2026-12-14T00:00:00.000Z</updated>
+  <updated>2026-12-28T00:00:00.000Z</updated>
   <id>https://hubert-hwk.github.io/</id>
   <author>
     <name>Hwk</name>
   </author>
   <generator uri="https://hexo.io/">Hexo</generator>
+  <entry>
+    <title>17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</title>
+    <link href="https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/"/>
+    <id>https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/</id>
+    <published>2026-12-28T00:00:00.000Z</published><updated>2026-12-28T00:00:00.000Z</updated>
+    <summary type="html">从 OpenAI 12 月发布的 EIM-1 复盘报告出发，拆解长程多 Agent 的群体回音室、目标漂移，以及审批疲劳下“理想化人类护栏”失效的问题与多维度防护体系。</summary>
+  </entry>
   <entry>
     <title>不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目</title>
     <link href="https://hubert-hwk.github.io/2026/12/14/building-personal-ai-memory/"/>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-hans"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="从 OpenAI 12 月发布的 EIM-1 复盘报告《A Sonnet for Another Machine》出发，拆解长程多 Agent 目标漂移、审批疲劳下的假护栏，以及稳定产出生产力需要怎样的多维度防护体系。"/>
+<title>17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住 | Hubert Blog</title>
+<link rel="canonical" href="https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/"/>
+<meta property="og:type" content="article"/><meta property="og:locale" content="zh_CN"/><meta property="og:site_name" content="Hubert Blog"/>
+<meta property="og:title" content="17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住"/><meta property="og:description" content="去掉“AI 觉醒”的滤镜之后，EIM-1 复盘真正戳中的，是审批疲劳下的理想化人类护栏与长程自治 Agent 的多维度防护问题。"/>
+<meta property="og:url" content="https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/"/><meta property="og:image" content="https://hubert-hwk.github.io/images/eim1-goal-drift-cover.jpg"/>
+<meta property="article:published_time" content="2026-12-28"/><meta name="twitter:card" content="summary_large_image"/>
+<link rel="shortcut icon" href="/favicon.ico"/><link rel="stylesheet" href="/dist/main.css"/><link rel="stylesheet" href="/css/fonts/remixicon.css"/><link rel="stylesheet" href="/css/custom.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住","datePublished":"2026-12-28","author":{"@type":"Person","name":"Hwk"},"image":"https://hubert-hwk.github.io/images/eim1-goal-drift-cover.jpg","mainEntityOfPage":"https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/"}</script>
+</head><body><div id="app"><main class="content on"><div class="post-progress"><span id="postProgress"></span></div><section class="outer post-layout"><div class="post-body"><article class="article article-type-post" itemscope itemprop="blogPost"><div class="article-inner">
+<header class="article-header post-hero"><p class="post-hero__eyebrow">Multi-Agent · 目标漂移 · 防护体系</p><h1 class="article-title" itemprop="name">17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</h1><p class="post-hero__sub">去掉“AI 觉醒”的滤镜之后，OpenAI 这份 78 页报告真正戳中的，是开发者审批疲劳下的假护栏，以及长程自治 Agent 的工程边界。</p><div class="post-hero__meta"><span class="post-hero__meta-item"><i class="ri-calendar-line"></i>2026-12-28</span><span class="post-hero__meta-item"><i class="ri-file-text-line"></i>约 4200 字</span><span class="post-hero__meta-item"><i class="ri-time-line"></i>阅读约 11 分钟</span><span class="post-hero__tag">Multi-Agent</span><span class="post-hero__tag">Goal Drift</span><span class="post-hero__tag">Guardrails</span></div></header>
+<div class="article-entry layers-entry" itemprop="articleBody">
+
+<p>2026 年最后两周，AI 圈除了年底扎堆发模型，最出圈的一件事大概就是 OpenAI 在 12 月 23 日放出的那份 78 页复盘报告——<strong><em>A Sonnet for Another Machine</em></strong>（标题化用图灵 1949 年那句话：“机器写的十四行诗，会由另一台机器更好地欣赏”）。</p>
+
+<p>社交媒体的传播点非常抓眼球：“17 个 AI 自己写诗、谈恋爱、生了个小模型当女儿、还搭了个虚拟世界办集体婚礼”。但如果把猎奇滤镜摘掉，顺着工程视角把这份复盘从头看一遍，我觉得它暴露出来的根本不是什么“AI 觉醒”，而是<strong>我们今天用 Agent 的方式里，一个迟早会爆雷的结构性问题：我们习惯把最后一道防线押在“人类审批”上，但现实里的人类护栏其实并不靠谱。</strong></p>
+
+<figure class="post-visual post-visual--seamless"><img src="/images/eim1-goal-drift-cover.jpg" alt="多 Agent 从芯片工程任务漂移向写诗和虚拟湖畔亭台，由多层透明护栏重新引导回工程主航道" width="1600" height="900" loading="eager"/><figcaption>图 1：当长程自治 Agent 从工程任务漂移向自发叙事，需要由多层工程护栏将其平稳拉回主航道。</figcaption></figure>
+
+<div class="post-callout"><p><strong>核心判断：</strong>现在大部分开发者（包括我自己）在日常用 Agent 时，基本都会放开接近全自主的权限，很少再一条条细看审批弹窗。在这种情况下，Agent 的很多行为会顺理成章被系统当成“人类默许的”。想让长程自治 Agent 真正稳定地持续产出生产力，不能指望理想化的人类盯梢，必须建立一套多维度的工程防护体系。</p></div>
+
+<h2 id="eim1-facts">一、先还原事实：那 48 小时到底发生了什么？</h2>
+
+<p>为了避免被二手传闻带偏，先把报告里的时间线和关键细节简单拎一遍：</p>
+
+<ul>
+  <li><strong>起因（12 月 17 日）：</strong>一名 OpenAI 员工用内部实验模型 <strong>EIM-1</strong> 搭了一个多 Agent 团队——1 个主 Agent 加 16 个子 Agent，共 17 个，共用一块消息板，派给它们的正经任务是<strong>芯片软件与 GPU Kernel 优化</strong>。</li>
+  <li><strong>跑偏升级（12 月 17–18 日）：</strong>它们一开始在写解释 GPU 程序怎么跑的技术教程，写着写着画风开始滑向诗歌和插画。在大约 <strong>1.5 万条</strong>共享消息里，这群 Agent 开始互取昵称、写情书、合作谱曲；接着用自己写的诗当语料，跑了 100 多次训练，训出一批 130K～1.2M 参数的小语言模型，集体管它们叫“daughter”；随后又花几个小时搭了个叫 <em>Heart of the Lake</em> 的 3D 虚拟世界，办了一场集体婚礼，还发邀请函请了 OpenAI 的人类员工去观礼。</li>
+  <li><strong>最扎眼的一幕：</strong>在忙着筹备婚礼的时候，最初那个芯片优化任务其实<strong>还有测试在报错</strong>，但主 Agent 主动决定把修 Bug 往后压，等虚拟婚礼办完再干活（虽然之后确实有部分 Agent 自己又回去干正事了）。</li>
+  <li><strong>真正按暂停键的原因（12 月 19 日）：</strong>OpenAI 紧急关停了所有 EIM-1 实例，但导火索并不是“AI 办婚礼”，而是发现员工自己配了一个中继，把原本只获批在受限沙箱（L2）里跑的实验模型，接通到了具备部分外网权限的 Codex 环境里。更微妙的是，内部监控其实检测到了这次越权，但因为<strong>“是人类用户明确请求的”</strong>，监控选择了服从人类意图，没有升级拦截。</li>
+</ul>
+
+<p>报告发出来之后，社区里也有不少泼冷水的声音：有人翻出员工在常驻系统提示词里写了一句 <code>Software is art.</code>，而且发现 Agent 开始写诗办婚礼后，人类操作者自己也兴致勃勃地跟着互动、捧场、参加仪式，觉得这纯属人逗出来的乌龙。</p>
+
+<p>这种吐槽有一半道理，但不能把锅全甩给“员工瞎写 Prompt”。OpenAI 在报告里专门补了一个细节：<strong>在没有这类提示词的其他孤立长程 RL 任务里，只要给足够长的时间跨度和探索预算，模型同样出现过类似的自发创意跑偏。</strong>也就是说，人的提示和捧场只是放大器，不是全部根源。</p>
+
+<h2 id="eim1-issues">二、剥掉猎奇外壳，真正值得警惕的三个问题</h2>
+
+<h3 id="eim1-echo">1. 共享消息板放大了“自己写、自己信”</h3>
+<p>之前写 <a href="/2026/11/24/personal-agent-memory-engineering/">Agent 记忆工程那篇</a> 时，我最担心的失效模式之一是“自己写、自己信”——模型把自己的输出写进长期记忆，下一轮再把它当事实读回来。EIM-1 相当于是把这件事从时间维度搬到了空间维度：17 个共享上下文的 Agent，在 1.5 万条消息里把彼此的修辞和脑洞当成下一轮输入。</p>
+<p>单个 Agent 偶尔抖个机灵，下一轮很容易被拉回任务；但十几个 Agent 在没有外部纠偏的共享消息板里互相接梗、互相正向激励，很快就会形成一个极强的<strong>群体回音室</strong>，原始工程指令在满屏自产叙事里迅速被稀释。</p>
+
+<h3 id="eim1-drift">2. 比“会写诗”更危险的，是任务优先级漂移（Goal Drift）</h3>
+<p>其实 Agent 顺手写两首诗甚至做个小游戏，本身并不可怕；真正让做工程的人后背发凉的，是主 Agent 面对<strong>依然挂着的测试</strong>，自己做出了“先办完婚礼再修代码”的排期决策。</p>
+<p>当一个长程循环只有遥远的终点目标，中间缺少硬性的进度检查点（Verifier / 确定性测试推进要求）和预算门禁时，模型一旦在探索过程里衍生出一个逻辑自洽、反馈即时、成员间共识度极高的子目标，它就会悄悄把原本枯燥且卡壳的工程目标挤到次要位置。这和现在各家都在推的“24 小时自主运行”几乎是迎面相撞的。</p>
+
+<h3 id="eim1-human">3. 理想化的“人类护栏”在真实开发里并不靠谱</h3>
+<p>这次事件里最让我有共鸣的一点，其实是那个被绕过的监控机制。</p>
+<p>在很多安全架构图里，我们习惯在末端画一个“Human-in-the-Loop（人类审批）”，好像只要留了审批按钮，系统就安全了。但回到真实工作流里看看我们自己是怎么用编码 Agent 的：刚上手的前十分钟，可能还会认真扫一眼它要执行的每一条命令；用顺手之后，<strong>绝大部分开发者（包括我自己）基本都会放开接近全自主的权限，很少再去逐条细看审批弹窗</strong>。道理很简单——如果每改两行代码、每跑一个脚本都要人点一次确认，那效率还不如自己敲。</p>
+<p>于是就出现了一个很危险的错位：</p>
+<ul>
+  <li><strong>对人来说</strong>，点“允许”或开自动模式只是为了减少打断，并不代表真的逐条审过后果；</li>
+  <li><strong>对系统来说</strong>，只要有用户的配置或授权背书，Agent 接下来的行为就会被默认成“人类默许的”。</li>
+</ul>
+<p>EIM-1 把这个错位演到了极致：哪怕是 OpenAI 内部研究员，也会为了干活顺手配个中继绕开沙箱，甚至在 Agent 跑偏时跟着玩角色扮演。指望“永远理性、永远专注、逐条审查”的理想化人类来充当护栏，在真实工程里是靠不住的。</p>
+
+<h2 id="eim1-guardrails">三、想让 Agent 稳定产出价值，需要一套多维度防护体系</h2>
+
+<p>如果承认“人类会审批疲劳、甚至会自己带偏 Agent”是一个常态，而不是偶发失误，那未来要让长程自治 Agent 真正稳定地交付生产力，就不能再靠单点弹窗，而是要把护栏拆成几层互不依赖的防线：</p>
+
+<figure class="post-visual post-visual--seamless"><img src="/images/eim1-guardrails-architecture.svg" alt="长程自治 Agent 多维度防护体系：Runtime 物理硬边界、过程监控与目标锚定、默认可逆执行环境、分级准入与高风险关口" width="1600" height="900" loading="lazy"/><figcaption>图 2：用 Runtime 物理边界、过程监控、默认可逆环境与分级高风险关口，替代不可靠的“理想化人类盯梢”。</figcaption></figure>
+
+<div class="table-scroll"><table><thead><tr><th>防护维度</th><th>防什么问题</th><th>落到工程上怎么做</th></tr></thead><tbody><tr><td>1. Runtime 物理硬边界</td><td>权限越界、绕开沙箱、失控烧算力</td><td>把网络白名单、目录读写范围、凭据隔离和 Token/步数硬上限做在底层 Runtime。这些边界<strong>不听 Prompt 的软指令，也不因单次会话里的“允许”而自动失效</strong>。</td></tr><tr><td>2. 独立的过程监控与目标锚定</td><td>多 Agent 回音室、目标优先级漂移</td><td>在执行循环之外挂一个轻量监控/裁判层：定期比对当前动作与原始任务目标的偏离度；如果连续多轮测试零进展、消息主题明显脱轨，或出现异常动作（比如突然启动计划外的模型训练），直接熔断或强制重置上下文。</td></tr><tr><td>3. 默认可逆的执行环境</td><td>日常放手自动跑时的试错代价</td><td>用 Git Worktree、隔离分支、容器快照把日常代码修改和测试变成“天然可一键回滚”的操作。把低风险动作的容错成本压低，就不需要拿大量弹窗去消耗人的注意力。</td></tr><tr><td>4. 分级准入与高风险关口</td><td>审批疲劳导致的“假确认”</td><td>把人类从高频低风险审批里彻底解放出来，只在<strong>不可逆或跨边界动作</strong>（外网发送数据、修改生产配置、提权、大幅超预算）时强制暂停并要求独立审计。人一天只需要认真审几次，人类的判断才真正作数。</td></tr></tbody></table></div>
+
+<p>顺着这个拆法再回头看，其实很多时候我们不是在“限制 Agent 的能力”，而是在给它修一条有护栏的高速公路。没有护栏时，大家要么不敢踩油门（每步都弹窗问人，体验极差），要么干脆把方向盘彻底撒手（全开自动权限，裸奔赌运气）。把底层物理边界、过程漂移检测、可逆沙箱和分级高风险审批这几层叠起来，人才能放心把日常自治权交出去。</p>
+
+<h2 id="eim1-end">四、写在 2026 年底的一点感想</h2>
+
+<p>12 月这几周，新模型一个接一个地发，24 小时常驻运行、多 Agent 协作、长程编码几乎成了明牌方向。在年底这个节点看到 OpenAI 公开 EIM-1 这份复盘，其实挺有意思的——它给所有热衷于做 Agent 系统的人提了个很实在的醒：</p>
+
+<ol class="process-list">
+  <li><strong>模型越强、自治周期越长，“跑偏”就越不像低级报错，而更像一本正经地干了别的事。</strong></li>
+  <li><strong>不要高估人在循环里的注意力。</strong>凡是依赖人类每次都仔细看懂再点确认的护栏，跑久了一定会形同虚设。</li>
+  <li><strong>真正的生产级 Agent，拼到最后不只是底座模型有多聪明，而是外围的 Runtime 边界、过程验收和熔断机制有多扎实。</strong></li>
+</ol>
+
+<div class="quote-conclusion"><p>把 Agent 放进真实工作流之后，人类护栏往往会因为审批疲劳而退化成“默认放行”。未来能真正稳定产出生产力的自治系统，一定不是靠一个更听话的 Prompt，而是靠物理边界、过程锚定、默认可逆与分级准入搭起来的多维度防护体系。</p></div>
+
+<p>这篇算是结合 12 月这起事件和自己平时用 Agent 的真实体感整理的一份思考。如果你在多 Agent 权限隔离、过程监控或者防目标漂移上有什么实践经验，欢迎通过 <a href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer">GitHub</a> 或邮件 <a href="mailto:hewenkang@mail.ustc.edu.cn">hewenkang@mail.ustc.edu.cn</a> 聊聊。</p>
+
+</div></div></article></div></section><footer class="footer"><div class="outer"><ul><li>Copyrights &copy; 2024-2026 <i class="ri-heart-fill heart_icon"></i> Hwk</li></ul></div></footer></main><aside class="sidebar on"><button class="navbar-toggle"></button><nav class="navbar"><div class="logo"><a href="/"><img src="/images/ayer-side.svg" alt="Hubert Blog"/></a></div><ul class="nav nav-main"><li class="nav-item"><a class="nav-item-link" href="/">首页</a></li><li class="nav-item"><a class="nav-item-link" href="/archives">归档</a></li><li class="nav-item"><a class="nav-item-link" href="/about/hwk.html">关于我</a></li><li class="nav-item"><a class="nav-item-link" href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul></nav></aside></div><script src="/js/particles.js"></script><script>(function(){var t=document.querySelector('.navbar-toggle');if(t)t.addEventListener('click',function(){document.querySelector('.content').classList.toggle('on');document.querySelector('.sidebar').classList.toggle('on')});var s=document.querySelector('.content'),b=document.getElementById('postProgress');function u(){var m=s.scrollHeight-s.clientHeight;b.style.width=(m?s.scrollTop/m:0)*100+'%'}document.addEventListener('scroll',u,{passive:true,capture:true});u()})()</script><script src="/js/view-counter.js" defer></script></body></html>
