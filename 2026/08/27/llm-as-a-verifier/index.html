@@ -3,13 +3,13 @@
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="description" content="从离散 LLM-as-a-Judge 到连续概率验证、PPT 候选筛选、过程进度信号与稠密 RL 奖励，拆解 LLM-as-a-Verifier 为什么更适合长轨迹 Agent。"/>
 <title>Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier | Hubert Blog</title>
-<link rel="canonical" href="https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/"/>
+<link rel="canonical" href="https://hwklab.com/2026/08/27/llm-as-a-verifier/"/>
 <meta property="og:type" content="article"/><meta property="og:locale" content="zh_CN"/><meta property="og:site_name" content="Hubert Blog"/>
 <meta property="og:title" content="Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier"/><meta property="og:description" content="不只看最终答案：连续概率验证如何选择 Agent 轨迹、观察进度，并把奖励变密。"/>
-<meta property="og:url" content="https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/"/><meta property="og:image" content="https://hubert-hwk.github.io/images/llm-as-a-verifier.png"/>
+<meta property="og:url" content="https://hwklab.com/2026/08/27/llm-as-a-verifier/"/><meta property="og:image" content="https://hwklab.com/images/llm-as-a-verifier.png"/>
 <meta property="article:published_time" content="2026-08-27"/><meta name="twitter:card" content="summary_large_image"/>
 <link rel="shortcut icon" href="/favicon.ico"/><link rel="stylesheet" href="/dist/main.css"/><link rel="stylesheet" href="/css/fonts/remixicon.css"/><link rel="stylesheet" href="/css/custom.css"/>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier","datePublished":"2026-08-27","author":{"@type":"Person","name":"Hwk"},"image":"https://hubert-hwk.github.io/images/llm-as-a-verifier.png","mainEntityOfPage":"https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier","datePublished":"2026-08-27","author":{"@type":"Person","name":"Hwk"},"image":"https://hwklab.com/images/llm-as-a-verifier.png","mainEntityOfPage":"https://hwklab.com/2026/08/27/llm-as-a-verifier/"}</script>
 </head><body><div id="app"><main class="content on"><div class="post-progress"><span id="postProgress"></span></div><section class="outer post-layout"><div class="post-body"><article class="article article-type-post" itemscope itemprop="blogPost"><div class="article-inner">
 <header class="article-header post-hero"><p class="post-hero__eyebrow">Agent 评测 · 轨迹验证 · 论文精读</p><h1 class="article-title" itemprop="name">Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier</h1><p class="post-hero__sub">当 Agent 已经能并行跑出五条、十条甚至更多轨迹，瓶颈往往不再是「再生成一条」，而是：谁能可靠地看懂过程、选出更好的那一条，并告诉训练系统哪里开始走偏？</p><div class="post-hero__meta"><span class="post-hero__meta-item"><i class="ri-calendar-line"></i>2026-08-27</span><span class="post-hero__meta-item"><i class="ri-file-text-line"></i>约 6800 字</span><span class="post-hero__meta-item"><i class="ri-time-line"></i>阅读约 18 分钟</span><span class="post-hero__tag">Agent</span><span class="post-hero__tag">Verifier</span><span class="post-hero__tag">RL</span></div></header>
 <div class="article-entry" itemprop="articleBody">

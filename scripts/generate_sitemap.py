@@ -9,7 +9,7 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_URL = "https://hubert-hwk.github.io"
+SITE_URL = "https://hwklab.com"
 POST_URL = re.compile(r"^/(20\d{2})/(\d{2})/(\d{2})/[^/]+/$")
 
 

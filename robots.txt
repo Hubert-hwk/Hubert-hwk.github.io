@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hubert-hwk.github.io/sitemap.xml
+Sitemap: https://hwklab.com/sitemap.xml

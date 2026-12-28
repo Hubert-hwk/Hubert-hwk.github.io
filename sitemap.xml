@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://hubert-hwk.github.io/</loc></url>
-  <url><loc>https://hubert-hwk.github.io/archives/</loc></url>
-  <url><loc>https://hubert-hwk.github.io/about/hwk.html</loc></url>
-  <url><loc>https://hubert-hwk.github.io/2026/08/02/github-project-update/</loc><lastmod>2026-08-02</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/08/14/agent-self-evolution-flywheel/</loc><lastmod>2026-08-14</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/08/20/dsh-loop-doctor/</loc><lastmod>2026-08-20</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/08/22/post-training-capability-integration/</loc><lastmod>2026-08-22</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/08/27/llm-as-a-verifier/</loc><lastmod>2026-08-27</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/09/08/evolving-agents-in-the-dark/</loc><lastmod>2026-09-08</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/09/08/llm-agent-harness-runtime/</loc><lastmod>2026-09-08</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/11/24/personal-agent-memory-engineering/</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/12/14/building-personal-ai-memory/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://hubert-hwk.github.io/2026/12/28/openai-eim1-goal-drift-guardrails/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://hwklab.com/</loc></url>
+  <url><loc>https://hwklab.com/archives/</loc></url>
+  <url><loc>https://hwklab.com/about/hwk.html</loc></url>
+  <url><loc>https://hwklab.com/2026/08/02/github-project-update/</loc><lastmod>2026-08-02</lastmod></url>
+  <url><loc>https://hwklab.com/2026/08/14/agent-self-evolution-flywheel/</loc><lastmod>2026-08-14</lastmod></url>
+  <url><loc>https://hwklab.com/2026/08/20/dsh-loop-doctor/</loc><lastmod>2026-08-20</lastmod></url>
+  <url><loc>https://hwklab.com/2026/08/22/post-training-capability-integration/</loc><lastmod>2026-08-22</lastmod></url>
+  <url><loc>https://hwklab.com/2026/08/27/llm-as-a-verifier/</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://hwklab.com/2026/09/08/evolving-agents-in-the-dark/</loc><lastmod>2026-09-08</lastmod></url>
+  <url><loc>https://hwklab.com/2026/09/08/llm-agent-harness-runtime/</loc><lastmod>2026-09-08</lastmod></url>
+  <url><loc>https://hwklab.com/2026/11/24/personal-agent-memory-engineering/</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://hwklab.com/2026/12/14/building-personal-ai-memory/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://hwklab.com/2026/12/28/openai-eim1-goal-drift-guardrails/</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>

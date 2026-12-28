@@ -1,6 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
 
-const SITE_ORIGIN = "https://hubert-hwk.github.io";
+const ALLOWED_ORIGINS = new Set([
+  "https://hwklab.com",
+  "https://www.hwklab.com",
+  "https://hubert-hwk.github.io",
+]);
 const LOCAL_ORIGIN = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 const POST_PATH = /^\/20\d{2}\/\d{2}\/\d{2}\/[a-z0-9-]+\/$/;
 const VIEWER_ID = /^[a-zA-Z0-9_-]{16,128}$/;
@@ -65,7 +69,7 @@ export class PageCounter extends DurableObject<Env> {
 }
 
 function isAllowedOrigin(origin: string | null): origin is string {
-  return origin === SITE_ORIGIN || (origin !== null && LOCAL_ORIGIN.test(origin));
+  return origin !== null && (ALLOWED_ORIGINS.has(origin) || LOCAL_ORIGIN.test(origin));
 }
 
 function corsHeaders(origin: string): Headers {

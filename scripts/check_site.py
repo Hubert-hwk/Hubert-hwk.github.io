@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_URL = "https://hubert-hwk.github.io"
+SITE_URL = "https://hwklab.com"
 POST_PATH = re.compile(r"^/20\d{2}/\d{2}/\d{2}/[^/]+/$")
 HTML_FILES = sorted(ROOT.rglob("*.html"))
 REQUIRED_OG = {"og:type", "og:title", "og:description", "og:url", "og:image"}
