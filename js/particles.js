@@ -1,230 +1,294 @@
-/* Hubert Blog · 粒子连线动态背景（自由运动版）
-   每个粒子拥有独立的「游荡」行为：基速度 + 正弦转向 + 随机脉冲加速度，
-   并带深度层次（近大远小、近快远慢）、鼠标轻微避让、粒子间近距离排斥，
-   让整体呈现像浮游生物 / 星尘一样的自由感，而不是匀速直线漂移。
-   自动适配深浅色模式；尊重 prefers-reduced-motion；标签页隐藏时暂停。 */
+/* =====================================================================
+   HWK Lab — Yohaku Subpage Controller (Washi Paper + Unified Theme Sync)
+   Replaces the legacy blue particle loop across all 13 subpages while
+   keeping the #particle-canvas element id for full CSS compatibility.
+   ===================================================================== */
 (function () {
-  'use strict';
+  "use strict";
 
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
+  var mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var syncingInternal = false;
+
+  function resolveDark() {
+    try {
+      var stored = window.localStorage.getItem("color-scheme");
+      if (stored === "dark") return true;
+      if (stored === "light") return false;
+    } catch (e) {}
+    try {
+      if (window.sessionStorage.getItem("darkmode") === "1") return true;
+    } catch (e) {}
+    return mql ? mql.matches : false;
   }
 
-  var canvas = document.createElement('canvas');
-  canvas.id = 'particle-canvas';
-  document.body.insertBefore(canvas, document.body.firstChild);
-  var ctx = canvas.getContext('2d');
-
-  var W = 0, H = 0, dpr = 1;
-  var particles = [];
-  var mouse = { x: -9999, y: -9999, active: false };
-  var running = false;
-  var raf = 0;
-  var t = 0;
-
-  // 首页内容较多，背景只保留轻微的层次感，避免抢走正文注意力。
-  var LINK = 132;
-  var LINK2 = LINK * LINK;
-  var MOUSE_R = 130;      // 鼠标避让半径
-  var REPEL_R = 26;       // 粒子间排斥半径
-
-  function isDark() {
-    return document.body.classList.contains('darkmode');
+  function isWashiEnabled() {
+    try {
+      return window.localStorage.getItem("hwk-washi") !== "off";
+    } catch (e) {
+      return true;
+    }
   }
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
+  function updateToggleIcons(on) {
+    var ids = ["postDark", "todark", "yohakuSubDark"];
+    for (var idx = 0; idx < ids.length; idx++) {
+      var el = document.getElementById(ids[idx]);
+      if (!el) continue;
+      var icon = el.querySelector("i");
+      if (!icon) continue;
+      icon.classList.toggle("ri-moon-line", !on);
+      icon.classList.toggle("ri-sun-line", on);
+      el.setAttribute("aria-pressed", String(on));
+    }
+  }
 
-  function newParticle() {
-    var z = rand(0.55, 1.45); // 深度：越大越近
-    return {
-      x: Math.random() * W,
-      y: Math.random() * H,
-      // 基速度：越近越快
-      vx: rand(-0.18, 0.18) * z,
-      vy: rand(-0.18, 0.18) * z,
-      // 游荡参数（独立相位，避免同步）
-      phase: rand(0, Math.PI * 2),
-      wobble: rand(0.15, 0.6),          // 转向振荡幅度
-      wobbleFreq: rand(0.15, 0.5),      // 振荡频率
-      pulse: rand(0, Math.PI * 2),
-      pulseFreq: rand(0.02, 0.08),      // 脉冲加速度频率
-      size: (1.6 + Math.random() * 2.6) * z,
-      z: z,
-      square: Math.random() < 0.55,
-      rot: Math.random() * Math.PI,
-      vr: rand(-0.012, 0.012)
+  /* Deterministic static kozo washi-paper texture (0% idle CPU) */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    var count = Math.max(28, Math.min(72, Math.floor((W * H) / 26000)));
-    particles = [];
-    for (var i = 0; i < count; i++) {
-      particles.push(newParticle());
-    }
+  var canvas = document.getElementById("particle-canvas");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.id = "particle-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
   }
+  var ctx = canvas.getContext ? canvas.getContext("2d") : null;
 
-  function step() {
-    t += 0.016;
-    var i, j;
+  function drawWashiCanvas() {
+    if (!canvas || !ctx) return;
+    if (!isWashiEnabled()) {
+      canvas.style.display = "none";
+      return;
+    }
+    canvas.style.display = "";
 
-    // 物理更新
-    for (i = 0; i < particles.length; i++) {
-      var p = particles[i];
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
-      // 1) 游荡转向：让速度方向随时间平滑摆动
-      var wob = Math.sin(t * p.wobbleFreq + p.phase) * p.wobble;
-      var ang = Math.atan2(p.vy, p.vx) + wob * 0.9;
-      var spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-      var targetSpd = Math.max(0.08, Math.min(0.85, spd + (0.2 - spd) * 0.004)); // 向巡航速度靠拢
-      p.vx = Math.cos(ang) * targetSpd;
-      p.vy = Math.sin(ang) * targetSpd;
+    var dark = document.body.classList.contains("darkmode");
+    var rand = mulberry32(20261229);
 
-      // 2) 随机脉冲加速度（偶尔的"冲动"，打破匀速感）
-      var pulse = Math.sin(t * p.pulseFreq * 6.28 + p.pulse);
-      p.vx += pulse * 0.012;
-      p.vy += Math.cos(t * p.pulseFreq * 6.28 + p.pulse) * 0.012;
-
-      // 3) 鼠标避让（靠近则被轻轻推开）
-      if (mouse.active) {
-        var mx = p.x - mouse.x, my = p.y - mouse.y;
-        var md2 = mx * mx + my * my;
-        if (md2 < MOUSE_R * MOUSE_R && md2 > 0.0001) {
-          var md = Math.sqrt(md2);
-          var force = (1 - md / MOUSE_R) * 0.6;
-          p.vx += (mx / md) * force;
-          p.vy += (my / md) * force;
-        }
-      }
-
-      // 4) 粒子间近距离排斥（避免堆叠）
-      for (j = i + 1; j < particles.length; j++) {
-        var q = particles[j];
-        var dx = p.x - q.x, dy = p.y - q.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < REPEL_R * REPEL_R && d2 > 0.0001) {
-          var d = Math.sqrt(d2);
-          var f = (1 - d / REPEL_R) * 0.06;
-          var nx = dx / d, ny = dy / d;
-          p.vx += nx * f; p.vy += ny * f;
-          q.vx -= nx * f; q.vy -= ny * f;
-        }
-      }
-
-      // 速度上限
-      var vs = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-      if (vs > 1.1) { p.vx = (p.vx / vs) * 1.1; p.vy = (p.vy / vs) * 1.1; }
-
-      // 积分 + 边界环绕
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.square) { p.rot += p.vr; }
-      if (p.x < -30) p.x = W + 30; else if (p.x > W + 30) p.x = -30;
-      if (p.y < -30) p.y = H + 30; else if (p.y > H + 30) p.y = -30;
+    // Subtle pulp specks (lower opacity than homepage for long-form reading)
+    var speckCount = Math.floor((w * h) / 16000);
+    for (var i = 0; i < speckCount; i++) {
+      var sx = rand() * w;
+      var sy = rand() * h;
+      var sr = 0.38 + rand() * 0.85;
+      ctx.fillStyle = dark
+        ? "rgba(218, 200, 168, " + (0.018 + rand() * 0.026).toFixed(3) + ")"
+        : "rgba(148, 130, 100, " + (0.024 + rand() * 0.036).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 渲染
-    ctx.clearRect(0, 0, W, H);
-    var c = isDark() ? '147,197,253' : '59,130,246';
+    // Fine mulberry-bark cloud fibers (kozo)
+    var fiberCount = Math.min(96, Math.max(40, Math.floor((w * h) / 14000)));
+    for (var f = 0; f < fiberCount; f++) {
+      var x0 = rand() * w;
+      var y0 = rand() * h;
+      var len = 62 + rand() * 160;
+      var angle = rand() * Math.PI * 2;
+      var x3 = x0 + Math.cos(angle) * len;
+      var y3 = y0 + Math.sin(angle) * len;
+      var bend = (rand() - 0.5) * 32;
+      var cx1 = x0 + (x3 - x0) * 0.36 - Math.sin(angle) * bend;
+      var cy1 = y0 + (y3 - y0) * 0.36 + Math.cos(angle) * bend;
+      var cx2 = x0 + (x3 - x0) * 0.72 + Math.sin(angle) * bend * 0.48;
+      var cy2 = y0 + (y3 - y0) * 0.72 - Math.cos(angle) * bend * 0.48;
 
-    ctx.lineWidth = 1;
-    for (i = 0; i < particles.length; i++) {
-      var a = particles[i];
-      for (j = i + 1; j < particles.length; j++) {
-        var b = particles[j];
-        var dx = a.x - b.x, dy = a.y - b.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < LINK2) {
-          var alpha = (1 - d2 / LINK2) * 0.15;
-          ctx.strokeStyle = 'rgba(' + c + ',' + alpha.toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
-      }
-      if (mouse.active) {
-        var mx = a.x - mouse.x, my = a.y - mouse.y;
-        var md2 = mx * mx + my * my;
-        if (md2 < LINK2 * 2.4) {
-          var ma = (1 - md2 / (LINK2 * 2.4)) * 0.20;
-          ctx.strokeStyle = 'rgba(' + c + ',' + ma.toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
-        }
-      }
+      ctx.strokeStyle = dark
+        ? "rgba(232, 222, 198, " + (0.018 + rand() * 0.024).toFixed(3) + ")"
+        : "rgba(182, 166, 140, " + (0.052 + rand() * 0.064).toFixed(3) + ")";
+      ctx.lineWidth = 0.45 + rand() * 0.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x3, y3);
+      ctx.stroke();
     }
 
-    for (i = 0; i < particles.length; i++) {
-      var pt = particles[i];
-      var alpha = 0.10 + (pt.z - 0.55) * 0.16; // 越近越亮
-      ctx.fillStyle = 'rgba(' + c + ',' + alpha.toFixed(3) + ')';
-      if (pt.square) {
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(pt.rot);
-        var s = pt.size;
-        ctx.fillRect(-s / 2, -s / 2, s, s);
-        ctx.restore();
-      } else {
+    // Sparse botanical inclusions
+    var itemCount = Math.min(22, Math.max(10, Math.floor((w * h) / 56000)));
+    for (var k = 0; k < itemCount; k++) {
+      var bx = rand() * w;
+      var by = rand() * h;
+      var rot = rand() * Math.PI * 2;
+      var scale = 0.68 + rand() * 0.5;
+      var kind = k % 3;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+
+      if (kind === 0) {
+        ctx.strokeStyle = dark ? "rgba(214, 178, 98, 0.10)" : "rgba(166, 130, 58, 0.15)";
+        ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size / 2.4, 0, Math.PI * 2);
+        ctx.moveTo(0, 6.5);
+        ctx.quadraticCurveTo(0.4, 9.5, 1.4, 12);
+        ctx.stroke();
+
+        ctx.fillStyle = dark ? "rgba(214, 178, 98, 0.09)" : "rgba(182, 148, 72, 0.13)";
+        ctx.beginPath();
+        ctx.moveTo(0, 6.5);
+        ctx.quadraticCurveTo(-9.5, 0, -7.2, -5.8);
+        ctx.quadraticCurveTo(-3.2, -8.5, -0.8, -5.2);
+        ctx.lineTo(0, -2.5);
+        ctx.lineTo(0.8, -5.2);
+        ctx.quadraticCurveTo(3.2, -8.5, 7.2, -5.8);
+        ctx.quadraticCurveTo(9.5, 0, 0, 6.5);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 1) {
+        ctx.fillStyle = dark ? "rgba(196, 118, 98, 0.08)" : "rgba(184, 106, 84, 0.12)";
+        ctx.beginPath();
+        for (var p = 0; p < 10; p++) {
+          var rad = p % 2 === 0 ? 6.8 : 2.8;
+          var a = (p * Math.PI) / 5 - Math.PI / 2;
+          var px = Math.cos(a) * rad;
+          var py = Math.sin(a) * rad;
+          if (p === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = dark ? "rgba(220, 214, 200, 0.07)" : "rgba(176, 168, 154, 0.12)";
+        for (var pet = 0; pet < 5; pet++) {
+          var pa = (pet * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(pa) * 3.3, Math.sin(pa) * 3.3, 2.2, 1.55, pa, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = dark ? "rgba(206, 163, 95, 0.16)" : "rgba(155, 106, 0, 0.18)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.15, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
-
-    if (running) {
-      raf = requestAnimationFrame(step);
+      ctx.restore();
     }
   }
 
-  function start() {
-    if (running || document.hidden) return;
-    running = true;
-    raf = requestAnimationFrame(step);
-  }
-
-  function stop() {
-    running = false;
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  }
-
-  window.addEventListener('resize', resize);
-  window.addEventListener('mousemove', function (e) {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    mouse.active = true;
-  });
-  window.addEventListener('mouseout', function () {
-    mouse.active = false;
-    mouse.x = -9999;
-    mouse.y = -9999;
-  });
-  window.addEventListener('touchmove', function (e) {
-    if (e.touches && e.touches.length) {
-      mouse.x = e.touches[0].clientX;
-      mouse.y = e.touches[0].clientY;
-      mouse.active = true;
+  function applySubpageDark(on, persist) {
+    syncingInternal = true;
+    document.body.classList.toggle("darkmode", on);
+    try {
+      if (on) window.sessionStorage.setItem("darkmode", "1");
+      else window.sessionStorage.removeItem("darkmode");
+    } catch (e) {}
+    if (persist) {
+      try {
+        window.localStorage.setItem("color-scheme", on ? "dark" : "light");
+      } catch (e) {}
     }
-  }, { passive: true });
-  window.addEventListener('touchend', function () {
-    mouse.active = false;
-  });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { stop(); } else { start(); }
+    updateToggleIcons(on);
+    drawWashiCanvas();
+    syncingInternal = false;
+  }
+
+  // Sync synchronously before any trailing inline darkmode script runs
+  var initialDark = resolveDark();
+  applySubpageDark(initialDark, false);
+
+  // Observe body.darkmode changes made by legacy inline scripts (#todark / #postDark)
+  if (window.MutationObserver) {
+    var lastDark = document.body.classList.contains("darkmode");
+    var mo = new MutationObserver(function () {
+      if (syncingInternal) return;
+      var nowDark = document.body.classList.contains("darkmode");
+      if (nowDark === lastDark) return;
+      lastDark = nowDark;
+      try {
+        window.localStorage.setItem("color-scheme", nowDark ? "dark" : "light");
+      } catch (e) {}
+      try {
+        if (nowDark) window.sessionStorage.setItem("darkmode", "1");
+        else window.sessionStorage.removeItem("darkmode");
+      } catch (e) {}
+      updateToggleIcons(nowDark);
+      drawWashiCanvas();
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  function injectSubpageToggle() {
+    if (document.getElementById("todark") || document.getElementById("postDark") || document.getElementById("yohakuSubDark")) {
+      updateToggleIcons(document.body.classList.contains("darkmode"));
+      return;
+    }
+    var navbar = document.querySelector(".sidebar .navbar");
+    if (!navbar) return;
+
+    var ul = document.createElement("ul");
+    ul.className = "nav nav-main yohaku-nav-util";
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "post-dark";
+    btn.id = "yohakuSubDark";
+    btn.title = "切换深浅色模式";
+    btn.setAttribute("aria-label", "切换深浅色模式");
+    var icon = document.createElement("i");
+    icon.className = document.body.classList.contains("darkmode") ? "ri-sun-line" : "ri-moon-line";
+    btn.appendChild(icon);
+    btn.addEventListener("click", function () {
+      applySubpageDark(!document.body.classList.contains("darkmode"), true);
+    });
+    li.appendChild(btn);
+    ul.appendChild(li);
+    navbar.appendChild(ul);
+    updateToggleIcons(document.body.classList.contains("darkmode"));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      injectSubpageToggle();
+      applySubpageDark(resolveDark(), false);
+    });
+  } else {
+    injectSubpageToggle();
+  }
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === "color-scheme") {
+      applySubpageDark(resolveDark(), false);
+    } else if (e.key === "hwk-washi") {
+      drawWashiCanvas();
+    }
   });
 
-  resize();
-  start();
+  if (mql && mql.addEventListener) {
+    mql.addEventListener("change", function () {
+      try {
+        var stored = window.localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") return;
+      } catch (e) {}
+      applySubpageDark(mql.matches, false);
+    });
+  }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawWashiCanvas, 150);
+  });
 })();

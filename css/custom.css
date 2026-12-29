@@ -1,18 +1,89 @@
 /* =====================================================================
-   Hubert Blog · 自定义样式（全局重构版）
+   Hubert Blog · 自定义样式（Yohaku 和纸余白统一版）
    设计要点：
-   1. 桌面端：左侧栏常驻（24rem），内容区占满剩余宽度，不再"两边空白"
+   1. 桌面端：左侧栏常驻（24rem），内容区占满剩余宽度
    2. 移动端：侧栏变为抽屉，点击切换按钮呼出
-   3. 文章页：卡片化排版 + 右侧悬浮可折叠目录 + 阅读进度条 + 配图
-   4. 品牌：全局替换侧栏 logo；全站粒子连线动态背景
+   3. 全站子页与首页共享 Yohaku 暖纸白 / 暖炭灰 + 赭金配色与跨页信纸翻页过渡
+   4. 文章页：卡片化排版 + 右侧悬浮可折叠目录 + 阅读进度条 + 静态楮皮纸纹背景
    ===================================================================== */
+
+/* Cross-document "paper shuffle" View Transitions (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both paper-sheet-out;
+}
+
+::view-transition-new(root) {
+  animation: 340ms cubic-bezier(0.22, 1, 0.36, 1) both paper-sheet-in;
+}
+
+@keyframes paper-sheet-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(0.994); }
+}
+
+@keyframes paper-sheet-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Yohaku Design System Tokens */
+:root {
+  --y-bg: #faf7f0;
+  --y-surface: #f5f1e8;
+  --y-card: rgba(255, 253, 248, 0.94);
+  --y-panel: #f4eee1;
+  --y-accent: #9b6a00;
+  --y-accent-strong: #7d5500;
+  --y-accent-soft: rgba(155, 106, 0, 0.09);
+  --y-accent-border: rgba(155, 106, 0, 0.24);
+  --y-ink-10: #141312;
+  --y-ink-9: #24231f;
+  --y-ink-8: #403f3a;
+  --y-ink-7: #5c5a55;
+  --y-ink-6: #787670;
+  --y-hairline: rgba(60, 50, 35, 0.12);
+  --y-shadow: 0 8px 28px -12px rgba(20, 19, 18, 0.12);
+  --y-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --y-font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+}
+
+body.darkmode {
+  --y-bg: #1c1c1e;
+  --y-surface: #232326;
+  --y-card: rgba(35, 35, 38, 0.94);
+  --y-panel: #272521;
+  --y-accent: #cea35f;
+  --y-accent-strong: #e3c267;
+  --y-accent-soft: rgba(206, 163, 95, 0.14);
+  --y-accent-border: rgba(206, 163, 95, 0.30);
+  --y-ink-10: #f8f8f8;
+  --y-ink-9: #f0f0f0;
+  --y-ink-8: #e3e3e3;
+  --y-ink-7: #d0d0d0;
+  --y-ink-6: #a8a8a8;
+  --y-hairline: rgba(255, 255, 255, 0.11);
+  --y-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
 
 /* ---------- 基础色调 ---------- */
 body {
-  background-color: #f4f6fa;
-  background-image: radial-gradient(ellipse at 20% -10%, rgba(59, 130, 246, 0.08), transparent 55%),
-    radial-gradient(ellipse at 90% 110%, rgba(59, 130, 246, 0.06), transparent 50%);
+  background-color: var(--y-bg);
+  background-image: radial-gradient(ellipse at 20% -10%, var(--y-accent-soft), transparent 52%);
   background-attachment: fixed;
+  color: var(--y-ink-9);
+  font-family: var(--y-font-sans);
 }
 
 /* LLM-as-a-Verifier 文章 */
@@ -102,7 +173,7 @@ body {
   }
 }
 
-/* 尊重系统的“减少动态效果”偏好，避免粒子和过渡影响可访问性。 */
+/* 尊重系统的“减少动态效果”偏好（静态楮皮纸纹无动画，保留可见）。 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -111,10 +182,6 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  #particle-canvas {
-    display: none;
   }
 }
 
@@ -1905,5 +1972,832 @@ body.darkmode .article-entry figure.post-visual--seamless img {
 }
 
 body.darkmode .article-entry figure.post-visual--seamless figcaption {
-  color: #94a3b8;
+  color: #a8a8a8;
+}
+
+/* =====================================================================
+   Yohaku (余白) Full-Site Unification Layer
+   Harmonizes sidebar, posts, archives, about, 404, tables, callouts,
+   infographics & darkmode with hwklab.com warm washi + ochre palette.
+   ===================================================================== */
+
+/* Base canvas & text hierarchy */
+body,
+body.darkmode {
+  background-color: var(--y-bg) !important;
+  background-image: radial-gradient(ellipse at 20% -10%, var(--y-accent-soft), transparent 52%);
+  color: var(--y-ink-9);
+  font-family: var(--y-font-sans);
+}
+
+/* Keep #particle-canvas (static washi texture) softly beneath UI */
+main.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sidebar & Navigation */
+.sidebar,
+.sidebar.on {
+  background: var(--y-card) !important;
+  border-right: 1px solid var(--y-hairline) !important;
+  box-shadow: var(--y-shadow) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.darkmode .sidebar,
+body.darkmode .sidebar.on {
+  background: var(--y-surface) !important;
+  border-right-color: var(--y-hairline) !important;
+  box-shadow: none !important;
+}
+
+.navbar .nav.nav-main,
+.navbar-bottom {
+  border-color: var(--y-hairline) !important;
+}
+
+.navbar .nav .nav-item-link,
+.navbar-bottom .nav .nav-item-link {
+  color: var(--y-ink-7) !important;
+  font-weight: 400;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.navbar .nav .nav-item-link:hover,
+.navbar-bottom .nav .nav-item-link:hover {
+  background: var(--y-accent-soft) !important;
+  color: var(--y-accent) !important;
+}
+
+.sidebar::after {
+  color: var(--y-ink-6) !important;
+  font-family: var(--y-font-serif);
+  bottom: 16.5rem;
+}
+
+.sidebar:not(:has(.navbar-bottom))::after {
+  bottom: 3.6rem;
+}
+
+.navbar-toggle {
+  background-color: rgba(155, 106, 0, 0.92) !important;
+}
+
+body.darkmode .navbar-toggle {
+  background-color: #cea35f !important;
+  color: #1c1c1e !important;
+}
+
+/* Theme toggle button (.post-dark & injected #yohakuSubDark) */
+.yohaku-nav-util {
+  margin-top: 1.6rem;
+  border-top: 1px solid var(--y-hairline);
+  padding-top: 1.2rem;
+  text-align: center;
+}
+
+.post-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 1px solid var(--y-hairline);
+  border-radius: 50%;
+  background: var(--y-surface);
+  color: var(--y-ink-7);
+  font-size: 1.55rem;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.post-dark:hover {
+  opacity: 1;
+  border-color: var(--y-accent-border);
+  background: var(--y-accent-soft);
+  color: var(--y-accent);
+}
+
+.post-dark i {
+  color: inherit !important;
+}
+
+/* Floating buttons (archives & about) */
+.float_btns .totop,
+.float_btns .todark {
+  background-color: var(--y-card) !important;
+  border: 1px solid var(--y-hairline);
+  box-shadow: var(--y-shadow);
+  color: var(--y-ink-7) !important;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.float_btns .totop i,
+.float_btns .todark i {
+  color: inherit !important;
+}
+
+.float_btns .totop:hover,
+.float_btns .todark:hover {
+  background-color: var(--y-accent-soft) !important;
+  border-color: var(--y-accent-border);
+  color: var(--y-accent) !important;
+}
+
+/* Local search overlay */
+.local-search {
+  background: var(--y-card) !important;
+  border-bottom: 1px solid var(--y-hairline);
+  box-shadow: var(--y-shadow);
+}
+
+/* Reading progress bar */
+.post-progress span {
+  background: linear-gradient(90deg, var(--y-accent), #d6b16a) !important;
+}
+
+/* Article card shell */
+.post-body .article,
+.outer > .article {
+  background: var(--y-card) !important;
+  border: 1px solid var(--y-hairline) !important;
+  box-shadow: var(--y-shadow) !important;
+}
+
+/* Article Hero */
+.post-hero {
+  background: var(--y-panel) !important;
+  border: 1px solid var(--y-hairline) !important;
+}
+
+.post-hero__eyebrow {
+  color: var(--y-accent) !important;
+  font-weight: 500;
+}
+
+.post-hero h1.article-title,
+.article-header .article-title {
+  color: var(--y-ink-10) !important;
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+}
+
+.post-hero__sub {
+  color: var(--y-ink-7) !important;
+}
+
+.post-hero__meta,
+.article-meta,
+.article-meta time {
+  color: var(--y-ink-6) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-hero__meta-item i {
+  color: var(--y-accent) !important;
+}
+
+.post-hero__tag {
+  background: var(--y-accent-soft) !important;
+  border: 1px solid var(--y-accent-border) !important;
+  color: var(--y-accent) !important;
+  font-weight: 500;
+}
+
+/* Article Body Typography */
+.article-entry {
+  color: var(--y-ink-8) !important;
+  font-family: var(--y-font-sans);
+}
+
+.article-entry h2 {
+  color: var(--y-ink-10) !important;
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+  border-bottom: 1px dashed var(--y-hairline) !important;
+}
+
+.article-entry h3,
+.post-body .article-entry h3,
+.article-entry h4 {
+  color: var(--y-ink-10) !important;
+  font-weight: 500;
+}
+
+.post-body .article-entry h3::before {
+  background: var(--y-accent) !important;
+}
+
+.article-entry strong {
+  color: var(--y-ink-10) !important;
+  font-weight: 500;
+}
+
+.article-entry a {
+  color: var(--y-accent) !important;
+  border-bottom-color: var(--y-accent-border) !important;
+}
+
+.article-entry a:hover {
+  border-bottom-color: var(--y-accent) !important;
+}
+
+.article-entry figure {
+  background: var(--y-card) !important;
+  border-color: var(--y-hairline) !important;
+}
+
+.article-entry figure.post-visual--seamless {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+body.darkmode .article-entry figure.post-visual--seamless img {
+  border-color: var(--y-hairline) !important;
+}
+
+.article-entry figcaption,
+.post-visual figcaption,
+.post-diagram figcaption,
+.source-note {
+  color: var(--y-ink-6) !important;
+}
+
+.source-note {
+  background: var(--y-surface) !important;
+}
+
+/* Blockquotes, Callouts & Lists */
+.article-entry blockquote,
+.post-callout,
+.article-entry .quote-conclusion,
+.rho-entry .quote-conclusion,
+.interview,
+.route-detail,
+.process-list {
+  background: var(--y-panel) !important;
+  border-color: var(--y-hairline) !important;
+  color: var(--y-ink-8) !important;
+}
+
+.article-entry blockquote,
+.post-callout,
+.article-entry .quote-conclusion,
+.rho-entry .quote-conclusion {
+  border-left: 0.4rem solid var(--y-accent) !important;
+  color: var(--y-ink-9) !important;
+}
+
+.article-entry .quote-conclusion {
+  font-weight: 500;
+}
+
+.process-list li::marker {
+  color: var(--y-accent) !important;
+  font-weight: 500;
+}
+
+.route-detail b {
+  color: var(--y-accent-strong) !important;
+}
+
+.callout-tip {
+  background: var(--y-panel) !important;
+  border-color: var(--y-accent-border) !important;
+  color: var(--y-ink-9) !important;
+}
+
+.callout-warn {
+  background: rgba(180, 120, 20, 0.08) !important;
+  border-color: rgba(180, 120, 20, 0.28) !important;
+  color: var(--y-ink-9) !important;
+}
+
+.callout-danger {
+  background: rgba(180, 62, 52, 0.07) !important;
+  border-color: rgba(180, 62, 52, 0.26) !important;
+  color: var(--y-ink-9) !important;
+}
+
+/* Tables */
+.article-entry table,
+.table-scroll table {
+  border-color: var(--y-hairline) !important;
+}
+
+.article-entry table th,
+.table-scroll th {
+  background: var(--y-surface) !important;
+  color: var(--y-ink-10) !important;
+  border-color: var(--y-hairline) !important;
+  font-weight: 500;
+}
+
+.article-entry table td,
+.table-scroll td {
+  border-color: var(--y-hairline) !important;
+  color: var(--y-ink-8) !important;
+}
+
+.article-entry table tr:nth-child(even) td,
+.table-scroll tr:nth-child(even) {
+  background: rgba(155, 106, 0, 0.03) !important;
+}
+
+body.darkmode .article-entry table tr:nth-child(even) td,
+body.darkmode .table-scroll tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Inline Code & Formulas (explicitly overrides dist/main.css darkmode rule) */
+.article-entry code,
+.inline-formula {
+  background: #efe9dc !important;
+  color: #7d5500 !important;
+}
+
+body.darkmode .article-entry code,
+body.darkmode .inline-formula {
+  background: #2c2924 !important;
+  color: #e6be78 !important;
+}
+
+.rho-code {
+  background: #1a1917 !important;
+  color: #e9e2d2 !important;
+  border: 1px solid var(--y-hairline);
+}
+
+.rho-code code,
+body.darkmode .rho-code code {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.rho-formula,
+.rho-mermaid-wrap {
+  background: var(--y-panel) !important;
+  border-color: var(--y-hairline) !important;
+  color: var(--y-ink-9) !important;
+}
+
+.rho-divider {
+  background: linear-gradient(90deg, transparent, var(--y-hairline), transparent) !important;
+}
+
+/* Custom Infographic Harmonization */
+.verifier-lane,
+.axis-card,
+.ppt-step,
+.progress-map__track,
+.progress-pill,
+.integration-map > div,
+.diagram-row span,
+.diagram-row b,
+.number-strip div {
+  background: var(--y-card) !important;
+  border-color: var(--y-hairline) !important;
+  color: var(--y-ink-8) !important;
+  box-shadow: none !important;
+}
+
+.verifier-lane--judge {
+  border-top-color: var(--y-ink-6) !important;
+}
+
+.verifier-lane--verifier,
+.ppt-flow,
+.progress-map,
+.post-diagram,
+.integration-map__accent {
+  background: var(--y-panel) !important;
+  border-color: var(--y-accent-border) !important;
+}
+
+.verifier-lane--verifier {
+  border-top-color: var(--y-accent) !important;
+}
+
+.axis-card::after {
+  color: var(--y-accent-soft) !important;
+}
+
+.axis-card b,
+.ppt-step b,
+.number-strip b,
+.diagram-row i,
+.axis-card small,
+.compare-result strong {
+  color: var(--y-accent) !important;
+}
+
+.ppt-step--accent {
+  background: var(--y-accent) !important;
+  color: #faf7f0 !important;
+}
+
+.ppt-step--accent b {
+  color: #faf7f0 !important;
+}
+
+body.darkmode .ppt-step--accent,
+body.darkmode .ppt-step--accent b {
+  color: #1c1c1e !important;
+}
+
+.verifier-chip {
+  background: var(--y-surface) !important;
+  color: var(--y-ink-7) !important;
+}
+
+.verifier-chip--active,
+.diagram-row strong {
+  background: var(--y-accent-soft) !important;
+  color: var(--y-accent) !important;
+}
+
+.score-bars,
+.compare-result {
+  background: var(--y-surface) !important;
+  color: var(--y-ink-7) !important;
+}
+
+.score-bar--accent {
+  background: linear-gradient(#d6b16a, var(--y-accent)) !important;
+}
+
+/* Right TOC */
+.post-toc-fab {
+  background: var(--y-accent) !important;
+  color: #faf7f0 !important;
+  box-shadow: 0 8px 24px -8px rgba(155, 106, 0, 0.45) !important;
+}
+
+body.darkmode .post-toc-fab {
+  color: #1c1c1e !important;
+}
+
+.post-toc__inner {
+  background: var(--y-card) !important;
+  border-left-color: var(--y-hairline) !important;
+  box-shadow: -8px 0 24px -12px rgba(20, 19, 18, 0.14) !important;
+}
+
+.post-toc__title {
+  color: var(--y-ink-10) !important;
+  border-bottom-color: var(--y-hairline) !important;
+  font-weight: 500;
+}
+
+.post-toc a,
+.post-toc li.lvl-2 > a {
+  color: var(--y-ink-6) !important;
+}
+
+.post-toc li.lvl-2 > a {
+  color: var(--y-ink-8) !important;
+  font-weight: 500;
+}
+
+.post-toc a:hover,
+.post-toc a.active,
+.post-toc li.lvl-2 > a.active,
+.post-toc__close:hover {
+  color: var(--y-accent) !important;
+  border-left-color: var(--y-accent) !important;
+}
+
+.post-nav {
+  border-top-color: var(--y-hairline) !important;
+}
+
+.post-nav a,
+.article-footer a {
+  color: var(--y-ink-6) !important;
+}
+
+.post-nav a:hover,
+.article-footer a:hover {
+  color: var(--y-accent) !important;
+}
+
+/* Archives Page */
+.page-type-title {
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+  color: var(--y-ink-10) !important;
+  letter-spacing: 0.02em;
+}
+
+.archive-year-wrap .archive-year {
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+  color: var(--y-accent) !important;
+}
+
+.archive-article-inner {
+  background: var(--y-card) !important;
+  border: 1px solid var(--y-hairline) !important;
+  border-radius: 1.2rem;
+  box-shadow: var(--y-shadow);
+  padding: 1.8rem 2.2rem !important;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.archive-article-inner:hover {
+  border-color: var(--y-accent-border) !important;
+  transform: translateY(-2px);
+}
+
+.archive-article-date,
+.archive-article-date time {
+  color: var(--y-ink-6) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.archive-article-title {
+  color: var(--y-ink-9) !important;
+  font-weight: 500;
+  transition: color 180ms ease;
+}
+
+.archive-article-title:hover {
+  color: var(--y-accent) !important;
+}
+
+/* About Page */
+.about-hero {
+  background: var(--y-panel) !important;
+  border-color: var(--y-hairline) !important;
+}
+
+.about-hero__eyebrow,
+.about-section__title i,
+.about-metric b,
+.about-writing-item span {
+  color: var(--y-accent) !important;
+}
+
+.about-hero__title,
+.about-section__title,
+.timeline-card__org,
+.about-card h3,
+.about-writing-item strong {
+  color: var(--y-ink-10) !important;
+  font-weight: 500;
+}
+
+.about-hero__title,
+.about-section__title {
+  font-family: var(--y-font-serif);
+}
+
+.about-hero__lead,
+.about-metric span,
+.timeline-card__role,
+.timeline-card__list li,
+.about-card p {
+  color: var(--y-ink-7) !important;
+}
+
+.about-hero__tags span,
+.timeline-card__time {
+  background: var(--y-accent-soft) !important;
+  border: 1px solid var(--y-accent-border) !important;
+  color: var(--y-accent) !important;
+  font-weight: 500;
+}
+
+.about-btn--primary,
+.article-entry a.about-btn--primary {
+  background: var(--y-accent) !important;
+  color: #faf7f0 !important;
+  border-bottom: none !important;
+  box-shadow: 0 6px 18px -6px rgba(155, 106, 0, 0.35) !important;
+}
+
+.about-btn--primary i,
+.article-entry a.about-btn--primary i {
+  color: inherit !important;
+}
+
+body.darkmode .about-btn--primary,
+body.darkmode .article-entry a.about-btn--primary {
+  color: #1c1c1e !important;
+}
+
+.about-btn--primary:hover,
+.article-entry a.about-btn--primary:hover {
+  background: var(--y-accent-strong) !important;
+}
+
+.about-btn--secondary,
+.article-entry a.about-btn--secondary {
+  background: var(--y-card) !important;
+  border: 1px solid var(--y-hairline) !important;
+  color: var(--y-ink-9) !important;
+}
+
+.about-btn--secondary:hover,
+.article-entry a.about-btn--secondary:hover {
+  border-color: var(--y-accent-border) !important;
+  background: var(--y-accent-soft) !important;
+  color: var(--y-accent) !important;
+}
+
+/* Override dist/main.css cool-blue dashed underline on .sea-center titles */
+.article .sea-center::after,
+body.darkmode .article .sea-center::after {
+  border-bottom-color: var(--y-accent-border) !important;
+}
+
+/* Prevent horizontal overflow and give archives/subpages clean breathing room */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.sidebar,
+.content,
+.outer {
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+  .outer {
+    padding-inline: 3.2rem;
+  }
+}
+
+.about-metric,
+.about-card,
+.timeline-card,
+.about-writing-item {
+  background: var(--y-card) !important;
+  border-color: var(--y-hairline) !important;
+  box-shadow: var(--y-shadow) !important;
+}
+
+.timeline-card {
+  border-left: 0.4rem solid var(--y-accent) !important;
+}
+
+.about-writing-item:hover {
+  border-color: var(--y-accent-border) !important;
+}
+
+.about-card__meta span {
+  background: var(--y-surface) !important;
+  color: var(--y-ink-7) !important;
+  border: 1px solid var(--y-hairline);
+  font-weight: 400;
+}
+
+.about-section__title {
+  border-bottom-color: var(--y-hairline) !important;
+}
+
+/* 404 Page */
+.notfound-card {
+  background: var(--y-card) !important;
+  border-color: var(--y-hairline) !important;
+  box-shadow: var(--y-shadow) !important;
+}
+
+.notfound-card__code {
+  color: var(--y-accent) !important;
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+}
+
+.notfound-card__title {
+  color: var(--y-ink-10) !important;
+  font-family: var(--y-font-serif);
+  font-weight: 500;
+}
+
+.notfound-card__desc {
+  color: var(--y-ink-6) !important;
+}
+
+.notfound-card__btn {
+  background: var(--y-accent) !important;
+  color: #faf7f0 !important;
+  box-shadow: 0 8px 20px -8px rgba(155, 106, 0, 0.45) !important;
+}
+
+body.darkmode .notfound-card__btn {
+  color: #1c1c1e !important;
+}
+
+/* View Counters */
+.article-view-count,
+.post-view-count,
+.site-view-count {
+  color: var(--y-ink-6) !important;
+}
+
+.article-view-count i,
+.post-view-count i,
+.site-view-count i {
+  color: var(--y-accent) !important;
+}
+
+.article-inner > .article-view-count,
+.archive-article-inner > .article-view-count,
+.featured-post > .article-view-count,
+.site-view-count {
+  background: var(--y-panel) !important;
+  border: 1px solid var(--y-hairline) !important;
+}
+
+/* Footer */
+footer.footer,
+footer.footer li,
+footer.footer .outer {
+  color: var(--y-ink-6) !important;
+}
+
+footer.footer .heart_icon {
+  color: var(--y-accent) !important;
+}
+
+/* Ensure muted darkmode text respects tokens over dist/main.css wildcard */
+body.darkmode .post-hero__sub,
+body.darkmode .article-entry figcaption,
+body.darkmode .archive-article-date,
+body.darkmode .archive-article-date time,
+body.darkmode .article-meta,
+body.darkmode .article-meta time,
+body.darkmode .notfound-card__desc,
+body.darkmode footer.footer,
+body.darkmode footer.footer li {
+  color: var(--y-ink-6) !important;
+}
+
+body.darkmode .post-hero__eyebrow,
+body.darkmode .post-hero__tag,
+body.darkmode .archive-year-wrap .archive-year,
+body.darkmode .about-hero__eyebrow,
+body.darkmode .about-hero__tags span,
+body.darkmode .about-metric b,
+body.darkmode .timeline-card__time,
+body.darkmode .about-writing-item span,
+body.darkmode .article-entry a,
+body.darkmode .notfound-card__code {
+  color: var(--y-accent) !important;
+}
+
+/* Legacy featured/showcase harmonization if ever reused */
+.github-showcase,
+.writing-tracks,
+.featured-post__link {
+  background: var(--y-card) !important;
+  border-color: var(--y-hairline) !important;
+  box-shadow: var(--y-shadow) !important;
+}
+
+.track-card,
+.github-project {
+  background: var(--y-surface) !important;
+  border-color: var(--y-hairline) !important;
+}
+
+.featured-post__eyebrow,
+.github-showcase__eyebrow,
+.featured-post__more,
+.github-showcase__more,
+.track-card__num,
+.github-project h3::after {
+  color: var(--y-accent) !important;
+}
+
+.github-project__badge,
+.github-showcase__meta span {
+  background: var(--y-accent-soft) !important;
+  border-color: var(--y-accent-border) !important;
+  color: var(--y-accent) !important;
+}
+
+.featured-post__badge {
+  background: var(--y-accent) !important;
+}
+
+/* Subtle polish on archives spacing */
+.archives-wrap {
+  margin-top: 1rem;
+}
+
+.archives .archive-article {
+  margin-bottom: 1.2rem;
+}
+
+@media (max-width: 899px) {
+  .yohaku-nav-util {
+    padding-bottom: 1rem;
+  }
 }

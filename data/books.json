@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ddia",
+    "title": "数据密集型应用系统设计",
+    "subtitle": "Designing Data-Intensive Applications",
+    "author": "Martin Kleppmann",
+    "status": "reading",
+    "statusLabel": "在读",
+    "year": "2026",
+    "palette": ["#143642", "#0f8b8d", "#ec9a29"],
+    "pattern": "strata",
+    "note": "每次做 Agent 记忆存储、日志归因或检索架构时翻开，都会重新理解可靠性、一致性与演化性之间的真实权衡。"
+  },
+  {
+    "id": "ai-engineering",
+    "title": "AI Engineering",
+    "subtitle": "Building Applications with Foundation Models",
+    "author": "Chip Huyen",
+    "status": "finished",
+    "statusLabel": "读完",
+    "year": "2026",
+    "palette": ["#1f2937", "#38bdf8", "#f8fafc"],
+    "pattern": "grid",
+    "note": "把评测基准、RAG 退化、后训练选择和线上观测串成了一张很清晰的工程地图，几乎没有空泛口号。"
+  },
+  {
+    "id": "thinking-in-systems",
+    "title": "系统之美",
+    "subtitle": "Thinking in Systems",
+    "author": "Donella H. Meadows",
+    "status": "finished",
+    "statusLabel": "读完",
+    "year": "2026",
+    "palette": ["#2d3a3a", "#65a30d", "#fefce8"],
+    "pattern": "loops",
+    "note": "看懂“存量、流量、反馈回路与延迟”之后，回头再看多 Agent 系统的目标漂移和自进化飞轮，一下子透亮了很多。"
+  },
+  {
+    "id": "philosophy-of-software",
+    "title": "软件设计的哲学",
+    "subtitle": "A Philosophy of Software Design",
+    "author": "John Ousterhout",
+    "status": "finished",
+    "statusLabel": "读完",
+    "year": "2025",
+    "palette": ["#7c2d12", "#ea580c", "#fff7ed"],
+    "pattern": "blocks",
+    "note": "薄且锋利的一本小书。“深模块、浅接口”和对抗复杂度累积的思路，直接影响了我后面写工具和插件的方式。"
+  },
+  {
+    "id": "zen-and-art",
+    "title": "禅与摩托车维修艺术",
+    "subtitle": "Zen and the Art of Motorcycle Maintenance",
+    "author": "Robert M. Pirsig",
+    "status": "reading",
+    "statusLabel": "在读",
+    "year": "2026",
+    "palette": ["#312e81", "#c084fc", "#faf5ff"],
+    "pattern": "horizon",
+    "note": "关于良质（Quality）、理性拆解与感性直觉的公路哲思。写代码和修车很像，都需要耐心倾听系统本身。"
+  },
+  {
+    "id": "deep-work",
+    "title": "深度工作",
+    "subtitle": "Deep Work",
+    "author": "Cal Newport",
+    "status": "finished",
+    "statusLabel": "读完",
+    "year": "2025",
+    "palette": ["#0f172a", "#3b82f6", "#e2e8f0"],
+    "pattern": "minimal",
+    "note": "信息流越来越碎的时代，留出整块不被打断的时间去啃论文和写长文，反而成了最稀缺的竞争力。"
+  },
+  {
+    "id": "how-to-take-smart-notes",
+    "title": "卡片笔记写作法",
+    "subtitle": "How to Take Smart Notes",
+    "author": "Sönke Ahrens",
+    "status": "finished",
+    "statusLabel": "读完",
+    "year": "2025",
+    "palette": ["#3f6212", "#a3e635", "#f7fee7"],
+    "pattern": "cards",
+    "note": "启发了我思考为什么传统打字笔记很难坚持——摩擦成本太高，所以后来开始折腾语音优先的个人记忆流。"
+  },
+  {
+    "id": "the-making-of-prince",
+    "title": "失控",
+    "subtitle": "Out of Control",
+    "author": "Kevin Kelly",
+    "status": "wishlist",
+    "statusLabel": "想读",
+    "year": "2026",
+    "palette": ["#18181b", "#f43f5e", "#fafafa"],
+    "pattern": "orbit",
+    "note": "准备系统翻完的一本老书，想对照看看三十年前对分布式群体智能的预言，和今天的 Multi-Agent 实验室有多像。"
+  }
+]

@@ -1,755 +1,467 @@
 <!DOCTYPE html>
-
-
-<html lang="zh-hans">
-  
-
-    <head>
-      <meta charset="utf-8" />
-        
-      <meta name="description" content="何文康（Hubert）的个人博客，记录 AI Agent、多模态大模型工程实践与阅读笔记" />
-      
-      <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-      />
-      <title>Hubert Blog</title>
-      <link rel="canonical" href="https://hwklab.com/" />
-      <meta property="og:type" content="website" />
-      <meta property="og:locale" content="zh_CN" />
-      <meta property="og:site_name" content="Hubert Blog" />
-      <meta property="og:title" content="Hubert Blog" />
-      <meta property="og:description" content="何文康（Hubert）的个人博客，记录 AI Agent、多模态大模型工程实践与阅读笔记" />
-      <meta property="og:url" content="https://hwklab.com/" />
-      <meta property="og:image" content="https://hwklab.com/images/cover1.jpg" />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content="Hubert Blog" />
-      <meta name="twitter:description" content="记录 AI 工程、自动化与个人成长" />
-      <meta name="twitter:image" content="https://hwklab.com/images/cover1.jpg" />
-      <meta name="google-site-verification" content="3HToX4XC1CqAsDypu7aJM2VMZjTxbV6NezOnefQCwz8" />
-  <meta name="generator" content="hexo-theme-ayer">
-      
-      <link rel="shortcut icon" href="/favicon.ico" />
-       
-<link rel="stylesheet" href="/dist/main.css">
-
-      
-<link rel="stylesheet" href="/css/fonts/remixicon.css">
-
-      
-<link rel="stylesheet" href="/css/custom.css">
- 
-      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
-       
- 
-
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
-      />
-      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
-
-      <!-- mermaid -->
-      
-      <style>
-        .swal2-styled.swal2-confirm {
-          font-size: 1.6rem;
-        }
-      </style>
-    <link rel="alternate" href="/atom.xml" title="Hubert Blog" type="application/atom+xml">
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var s = localStorage.getItem("color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>Hubert · 何文康</title>
+  <meta name="description" content="何文康（Hubert）的个人主页与数字空间，记录 AI Agent、多模态大模型工程实践、城市足迹、书架与日常思考。" />
+  <link rel="canonical" href="https://hwklab.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="HWK Lab" />
+  <meta property="og:title" content="Hubert · 何文康" />
+  <meta property="og:description" content="何文康（Hubert）的个人主页与数字空间，记录 AI Agent、多模态大模型工程实践、城市足迹、书架与日常思考。" />
+  <meta property="og:url" content="https://hwklab.com/" />
+  <meta property="og:image" content="https://hwklab.com/images/cover1.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hubert · 何文康" />
+  <meta name="twitter:description" content="记录 AI 工程实践、城市足迹、书架与个人思考。" />
+  <meta name="twitter:image" content="https://hwklab.com/images/cover1.jpg" />
+  <meta name="google-site-verification" content="3HToX4XC1CqAsDypu7aJM2VMZjTxbV6NezOnefQCwz8" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="alternate" href="/atom.xml" title="HWK Lab" type="application/atom+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/fonts/remixicon.css" />
+  <link rel="stylesheet" href="/css/home.css" />
+  <link rel="expect" href="#hero-stage" blocking="render" />
 </head>
-
-
 <body>
-  <div id="app">
-    
-      
-    <main class="content on">
-      
-<section class="cover">
-    
-      
-      <a class="forkMe" href="https://github.com/Hubert-hwk/"
-        target="_blank" rel="noopener noreferrer"><img width="149" height="149" src="/images/forkme.png"
-          class="attachment-full size-full" alt="Fork me on GitHub" data-recalc-dims="1"></a>
-    
-  <div class="cover-frame">
-    <div class="bg-box">
-      <img src="/images/cover1.jpg" alt="image frame" />
-    </div>
-    <div class="cover-inner text-center text-white">
-      <div class="cover-role">何文康 (Hubert) · 中科大在读硕士</div>
-      <h1><a href="/">Hubert Blog</a></h1>
-      <div id="subtitle-box">
-        
-          <span id="subtitle">把复杂问题拆成可运行的系统</span>
-        
+  <!-- Hidden SVG deckle-edge filter applied only to footer::before background -->
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <filter id="paper-panel-deckle">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="washi-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner">
+      <div class="header-left">
+        <a class="brand-link" href="/">
+          <span class="brand-avatar">
+            <img src="/images/avatar.jpg" alt="何文康" width="30" height="30" decoding="async" />
+          </span>
+          <span class="brand-wordmark">Hubert</span>
+        </a>
+        <button type="button" class="status-ticket" id="ambient-toggle" aria-pressed="false" title="点击开启或关闭环境雨声（默认静音）">
+          <span class="stamp-thumb" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <rect width="32" height="32" fill="#e8ddc8" />
+              <circle cx="22" cy="9" r="4" fill="#c99738" opacity="0.85" />
+              <path d="M0 22 Q9 15 17 20 T32 18 L32 32 L0 32 Z" fill="#8b7355" opacity="0.62" />
+              <path d="M0 25 Q12 22 32 26 L32 32 L0 32 Z" fill="#4f6d7a" opacity="0.58" />
+            </svg>
+          </span>
+          <span>合肥 · HWK Lab</span>
+          <span class="ink-meter" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
       </div>
-      <div class="cover-actions">
-        <a class="cover-btn cover-btn--primary" href="/about/hwk.html"><i class="ri-user-3-line"></i> 关于我</a>
-        <a class="cover-btn cover-btn--ghost" href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer"><i class="ri-github-line"></i> GitHub</a>
-        <a class="cover-btn cover-btn--ghost" href="/archives"><i class="ri-article-line"></i> 全部文章</a>
+
+      <div class="header-right">
+        <nav class="top-nav" aria-label="主导航">
+          <a href="#top" aria-current="page">首页<svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" /></svg></a>
+          <a href="#writing">笔墨<svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" /></svg></a>
+          <a href="#footprints">足迹<svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" /></svg></a>
+          <a href="#library">书架<svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" /></svg></a>
+          <a href="/archives">归档</a>
+          <a href="/about/hwk.html">关于</a>
+        </nav>
+        <span class="header-sep" aria-hidden="true"></span>
+        <button class="header-icon-btn theme-toggle" id="theme-toggle" type="button" title="切换明暗主题">
+          <span class="icon-moon" aria-hidden="true"><i class="ri-moon-line"></i></span>
+          <span class="icon-sun" aria-hidden="true"><i class="ri-sun-line"></i></span>
+          <span class="sr-only">切换深色或浅色主题</span>
+        </button>
       </div>
     </div>
-  </div>
-  <div class="cover-learn-more">
-    <a href="javascript:void(0)" class="anchor"><i class="ri-arrow-down-line"></i></a>
-  </div>
-</section>
+  </header>
 
+  <main class="page-main" id="top">
+    <!-- Full-Viewport Poetic Opening Hero (Yohaku Style) -->
+    <section class="hero-stage" id="hero-stage" aria-labelledby="hero-title">
+      <div class="hero-aura" aria-hidden="true"></div>
 
-
-
-<!-- Subtitle -->
-
-<div id="main">
-  <section class="outer">
-  
-  
-  
-
-<div class="notice" style="margin-top:50px">
-    <i class="ri-heart-fill"></i>
-    <div class="notice-content" id="broad"></div>
-</div>
-<script type="text/javascript">
-    fetch('https://v1.hitokoto.cn')
-        .then(response => response.json())
-        .then(data => {
-            document.getElementById("broad").innerHTML = data.hitokoto;
-        })
-        .catch(console.error)
-</script>
-
-<style>
-    .notice {
-        padding: 20px;
-        border: 1px dashed #e6e6e6;
-        color: #969696;
-        position: relative;
-        display: inline-block;
-        width: 100%;
-        background: #fbfbfb50;
-        border-radius: 10px;
-    }
-
-    .notice i {
-        float: left;
-        color: #999;
-        font-size: 16px;
-        padding-right: 10px;
-        vertical-align: middle;
-        margin-top: -2px;
-    }
-
-    .notice-content {
-        display: initial;
-        vertical-align: middle;
-    }
-</style>
-
-<section class="featured-post" aria-labelledby="featured-post-title">
-  <a class="featured-post__link" href="/2026/12/28/openai-eim1-goal-drift-guardrails/">
-    <div class="featured-post__body">
-      <p class="featured-post__eyebrow">最新文章 · 2026-12-28</p>
-      <h2 id="featured-post-title">17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</h2>
-      <p>去掉“AI 觉醒”的滤镜之后，OpenAI 这份 78 页复盘真正戳中的，是开发者审批疲劳下的假护栏，以及长程自治 Agent 必须补齐的多维度防护体系。</p>
-      <span class="featured-post__more">阅读全文 →</span>
-    </div>
-    <div class="featured-post__badge"><i class="ri-shield-check-line"></i></div>
-  </a>
-</section>
-
-<section class="github-showcase" aria-labelledby="github-showcase-title">
-  <div class="github-showcase__header">
-    <div>
-      <p class="github-showcase__eyebrow">Projects &amp; Notes</p>
-      <h2 id="github-showcase-title">最近在做的几件事</h2>
-    </div>
-    <a class="github-showcase__more" href="/about/hwk.html">更多个人介绍与经历 →</a>
-  </div>
-  <p class="github-showcase__intro">
-    我是何文康，目前在中科大读研，平时主要关注 AI Agent、多模态大模型和推理工程。
-    之前在华为、科大讯飞和腾讯有过几段实习，这里放着一些开源原型和踩坑后整理出来的笔记。
-  </p>
-  <div class="github-showcase__meta" aria-label="当前关注方向">
-    <span>AI Agent</span>
-    <span>多模态大模型</span>
-    <span>后训练与对齐</span>
-    <span>RAG 与推理工程</span>
-  </div>
-  <div class="github-showcase__grid github-showcase__grid--three">
-    <a class="github-project github-project--internal" href="/about/hwk.html#experience">
-      <div>
-        <span class="github-project__badge">实习工作</span>
-        <h3>Nova（腾讯 CDG 实习）</h3>
-        <p>参与的 Agent 自进化与知识演化系统，主要做 Trace 步级归因、Harness 调优、双层裁判门禁和经验库检索这几块工程实现。</p>
-      </div>
-      <span class="github-project__stack">Trace 归因 · Harness · Judge 门禁</span>
-    </a>
-    <a class="github-project" href="https://github.com/Hubert-hwk/Health-Flow" target="_blank" rel="noopener noreferrer">
-      <div>
-        <span class="github-project__badge">开源项目</span>
-        <h3>HealthFlow</h3>
-        <p>一个多模态医疗辅助原型，把报告坐标对齐、DPO 安全对齐、GraphRAG 和专科分诊串在一起，用来验证可审计的流程设计。</p>
-      </div>
-      <span class="github-project__stack">Qwen2.5-VL · DPO · LangGraph · GraphRAG</span>
-    </a>
-    <a class="github-project" href="https://github.com/Hubert-hwk/dsh-loop-doctor" target="_blank" rel="noopener noreferrer">
-      <div>
-        <span class="github-project__badge">开源项目</span>
-        <h3>dsh-loop-doctor</h3>
-        <p>给 DeepSeek Harness 写的自诊断插件：从 SessionEvent 日志里找出弯路和死循环，给出可回放验证的建议，人审后再沉淀下来。</p>
-      </div>
-      <span class="github-project__stack">TypeScript · Cordis · DeepSeek Harness</span>
-    </a>
-  </div>
-  <div class="github-showcase__footer">
-    <a class="github-showcase__more" href="/2026/08/02/github-project-update/">看看这些项目的来龙去脉 →</a>
-    <a class="github-showcase__more" href="mailto:hewenkang@mail.ustc.edu.cn">hewenkang@mail.ustc.edu.cn</a>
-  </div>
-</section>
-
-<section class="writing-tracks" aria-labelledby="writing-tracks-title">
-  <div class="writing-tracks__head">
-    <h2 id="writing-tracks-title">博客里的几条线索</h2>
-    <span>按问题拆成四组，方便顺着往下看</span>
-  </div>
-  <div class="writing-tracks__grid">
-    <a class="track-card" href="/2026/09/08/llm-agent-harness-runtime/">
-      <span class="track-card__num">01</span>
-      <strong>Harness 与 Runtime</strong>
-      <p>用电影片场打个比方，理清模型、Harness 和 Runtime 各自的职责边界和排障思路。</p>
-    </a>
-    <a class="track-card" href="/2026/08/27/llm-as-a-verifier/">
-      <span class="track-card__num">02</span>
-      <strong>过程裁判</strong>
-      <p>很多时候 Agent 不是缺更多候选，而是缺一个能看清过程损耗的独立裁判。</p>
-    </a>
-    <a class="track-card" href="/2026/08/14/agent-self-evolution-flywheel/">
-      <span class="track-card__num">03</span>
-      <strong>自进化与 RHO 拆解</strong>
-      <p>拆开“评测、记忆、落地、控制”四件事，以及没有标准答案时怎么让 Agent 自己改进。</p>
-    </a>
-    <a class="track-card" href="/2026/11/24/personal-agent-memory-engineering/">
-      <span class="track-card__num">04</span>
-      <strong>记忆与后训练</strong>
-      <p>为什么记忆存进去不等于会用，以及把多种能力整合进一个基模的四条路线。</p>
-    </a>
-  </div>
-</section>
-  
-  <article class="articles">
-        <article
-  id="post-openai-eim1-goal-drift-guardrails"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/12/28/openai-eim1-goal-drift-guardrails/">17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/12/28/openai-eim1-goal-drift-guardrails/" class="article-date"><time datetime="2026-12-28T00:00:00.000Z" itemprop="datePublished">2026-12-28</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>OpenAI 12 月发布了 78 页的 EIM-1 复盘报告。剥掉猎奇外壳，它暴露了长程多 Agent 的群体回音室、目标优先级漂移，以及审批疲劳下“理想化人类护栏”失效的现实问题。</p><p><a href="/2026/12/28/openai-eim1-goal-drift-guardrails/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-building-personal-ai-memory"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/12/14/building-personal-ai-memory/">不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/12/14/building-personal-ai-memory/" class="article-date"><time datetime="2026-12-14T00:00:00.000Z" itemprop="datePublished">2026-12-14</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>人的信息输出方式，第一是思想，第二就是说话。靠打字写笔记的摩擦成本太高，我做了 Home Audio Brain，用轻量录音和本地开源后端把声音、日常对话和碎片沉淀成个人记忆宝库，并通过本地 MCP 接通所有 AI Agent。</p><p><a href="/2026/12/14/building-personal-ai-memory/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-personal-agent-memory-engineering"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/11/24/personal-agent-memory-engineering/">为什么有些 Agent 越用越懂你，有些越用越固执？</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/11/24/personal-agent-memory-engineering/" class="article-date"><time datetime="2026-11-24T00:00:00.000Z" itemprop="datePublished">2026-11-24</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>记忆从存储长到经验要过三道门，四类失效会把它带偏，而越改越差是有实验记录的。这是我读完一批论文之后整理的一份笔记，也包括还没想清楚的地方。</p><p><a href="/2026/11/24/personal-agent-memory-engineering/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-llm-agent-harness-runtime"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/09/08/llm-agent-harness-runtime/">为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/09/08/llm-agent-harness-runtime/" class="article-date"><time datetime="2026-09-08T00:00:00.000Z" itemprop="datePublished">2026-09-08</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>同一个 LLM，为什么放进不同系统以后像换了一个人？这篇用电影制作拆解模型、Harness 与 Runtime 的职责边界、完整执行循环和分层排障方法。</p><p><a href="/2026/09/08/llm-agent-harness-runtime/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-evolving-agents-in-the-dark"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/09/08/evolving-agents-in-the-dark/">Agent 不看答案，也能学会把自己改得更好？我拆解了微软 RHO 的「黑暗进化」</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/09/08/evolving-agents-in-the-dark/" class="article-date"><time datetime="2026-09-08T00:00:00.000Z" itemprop="datePublished">2026-09-08</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>没有标准答案、测试或用户打分，Agent 仍能不能从自己的历史轨迹中进化？这篇拆解微软 RHO 的 Coreset、Group Rollout、Harness Proposal 与自我偏好门控。</p><p><a href="/2026/09/08/evolving-agents-in-the-dark/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-llm-as-a-verifier"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/08/27/llm-as-a-verifier/">Agent 不是缺更多候选，而是缺一个会看过程的裁判：LLM-as-a-Verifier</a>
-      </h2>
-    </header>
-    <div class="article-meta"><a href="/2026/08/27/llm-as-a-verifier/" class="article-date"><time datetime="2026-08-27T00:00:00.000Z" itemprop="datePublished">2026-08-27</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>当 Agent 已能并行跑出很多候选，瓶颈往往不是再生成一条，而是能否看懂过程、稳定排序，并知道从哪一步开始走偏。这篇拆解连续概率验证、PPT、进度信号与稠密 RL 奖励。</p><p><a href="/2026/08/27/llm-as-a-verifier/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-post-training-capability-integration"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header"><h2 itemprop="name"><a class="article-title" href="/2026/08/22/post-training-capability-integration/">把数学、代码、对话和工具装进一个基模：后训练能力整合的四条路线</a></h2></header>
-    <div class="article-meta"><a href="/2026/08/22/post-training-capability-integration/" class="article-date"><time datetime="2026-08-22T00:00:00.000Z" itemprop="datePublished">2026-08-22</time></a></div>
-    <div class="article-entry" itemprop="articleBody"><p>从 Mixed RL、Cascade RL、参数合并到多教师 MOPD：当数学、代码、通用对话与工具调用都要住进同一个基模，工业后训练到底怎样做能力整合？</p><p><a href="/2026/08/22/post-training-capability-integration/">继续阅读 →</a></p></div>
-  </div>
-</article>
-        <article
-  id="post-dsh-loop-doctor"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/08/20/dsh-loop-doctor/">我把 DeepSeek Harness 的日志变成了 Agent 的自诊断医生：loop-doctor 插件家族开源</a>
-      </h2>
-    </header>
-    <div class="article-meta">
-      <a href="/2026/08/20/dsh-loop-doctor/" class="article-date">
-        <time datetime="2026-08-20T00:00:00.000Z" itemprop="datePublished">2026-08-20</time>
-      </a>
-    </div>
-    <div class="article-entry" itemprop="articleBody">
-      <p>DeepSeek Harness 把每次运行事实写进 SessionEvent 日志，却没人读。loop-doctor 让 harness 读自己的日志做自诊断：确定性 detour 检测、回放验证的建议、人审后的修复沉淀，140 个测试全绿，已开源。</p>
-      <p><a href="/2026/08/20/dsh-loop-doctor/">继续阅读 →</a></p>
-    </div>
-  </div>
-</article>
-
-<article
-  id="post-agent-self-evolution-flywheel"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/08/14/agent-self-evolution-flywheel/">我把 Agent 自进化飞轮拆成了四件事：评测、记忆、落地、控制</a>
-      </h2>
-    </header>
-    <div class="article-meta">
-      <a href="/2026/08/14/agent-self-evolution-flywheel/" class="article-date">
-        <time datetime="2026-08-14T00:00:00.000Z" itemprop="datePublished">2026-08-14</time>
-      </a>
-    </div>
-    <div class="article-entry" itemprop="articleBody">
-      <p>评测、记忆、Self-Improve 在多数团队里被拆散着做，飞轮转不起来。这篇文章把我整理的 Agent 自进化方法论拆成四个齿轮：评测（信号）、记忆（积累）、落地（工程化）、控制（人机协作）。</p>
-      <p><a href="/2026/08/14/agent-self-evolution-flywheel/">继续阅读 →</a></p>
-    </div>
-  </div>
-</article>
-
-    
-    <article
-  id="post-github-project-update"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    <header class="article-header">
-      <h2 itemprop="name">
-        <a class="article-title" href="/2026/08/02/github-project-update/">从兴趣代码到 AI 工程：我的 GitHub 近况</a>
-      </h2>
-    </header>
-    <div class="article-meta">
-      <a href="/2026/08/02/github-project-update/" class="article-date">
-        <time datetime="2026-08-02T00:00:00.000Z" itemprop="datePublished">2026-08-02</time>
-      </a>
-    </div>
-    <div class="article-entry" itemprop="articleBody">
-      <p>从 HealthFlow 的多模态医疗辅助流程，到 DuckCoding 的浏览器自动化，这一年我开始把更多兴趣代码做成可运行、可解释、可复用的工程。</p>
-      <p><a href="/2026/08/02/github-project-update/">继续阅读 →</a></p>
-    </div>
-  </div>
-</article>
-
-  </article>
-  
-
-  
-</section>
-</div>
-
-      <footer class="footer">
-  <div class="outer">
-    <ul>
-      <li>
-        Copyrights &copy;
-        2024-2026
-        <i class="ri-heart-fill heart_icon"></i> Hwk
-      </li>
-    </ul>
-    <ul>
-      <li>
-        
-      </li>
-    </ul>
-    <ul>
-      <li>
-        
-      </li>
-    </ul>
-    <ul>
-      
-    </ul>
-    <ul>
-      
-    </ul>
-    <ul>
-      <li>
-        <!-- cnzz统计 -->
-        
-      </li>
-    </ul>
-  </div>
-</footer>    
-    </main>
-    <div class="float_btns">
-      <div class="totop" id="totop">
-  <i class="ri-arrow-up-line"></i>
-</div>
-
-<div class="todark" id="todark">
-  <i class="ri-moon-line"></i>
-</div>
-
-    </div>
-    <aside class="sidebar on">
-      <button class="navbar-toggle"></button>
-<nav class="navbar">
-  
-  <div class="logo">
-    <a href="/"><img src="/images/ayer-side.svg" alt="Hubert Blog"></a>
-  </div>
-  
-  <ul class="nav nav-main">
-    <li class="nav-item">
-      <a class="nav-item-link" href="/">首页</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/archives">归档</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/about/hwk.html">关于我</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" target="_blank" rel="noopener" href="https://github.com/Hubert-hwk">GitHub</a>
-    </li>
-  </ul>
-</nav>
-<nav class="navbar navbar-bottom">
-  <ul class="nav">
-    <li class="nav-item">
-      
-      <a class="nav-item-link nav-item-search"  title="Search">
-        <i class="ri-search-line"></i>
-      </a>
-      
-      
-      <a class="nav-item-link" target="_blank" rel="noopener noreferrer" href="/atom.xml" title="RSS Feed">
-        <i class="ri-rss-line"></i>
-      </a>
-      
-    </li>
-  </ul>
-</nav>
-<div class="search-form-wrap">
-  <div class="local-search local-search-plugin">
-  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
-  <div id="local-search-result" class="local-search-result"></div>
-</div>
-</div>
-    </aside>
-    <div id="mask"></div>
-
-<!-- #reward -->
-<div id="reward">
-  <span class="close"><i class="ri-close-line"></i></span>
-  <p class="reward-p"><i class="ri-cup-line"></i></p>
-  <div class="reward-box">
-    
-    
-  </div>
-</div>
-    
-<script src="/js/jquery-3.6.0.min.js"></script>
- 
-<script src="/js/lazyload.min.js"></script>
-
-<!-- Tocbot -->
-
-<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
-<link
-  rel="stylesheet"
-  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
-/>
-<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
-
-<script src="/dist/main.js"></script>
-
-<!-- ImageViewer -->
- <!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
+      <div class="hero-center">
+        <div class="hero-avatar">
+          <img src="/images/avatar.jpg" alt="何文康（Hubert）" width="160" height="160" fetchpriority="high" decoding="async" />
         </div>
 
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
+        <h1 class="hero-headline" id="hero-title">
+          <span class="hero-line">Hi, I'm <span class="hero-name">Hubert</span><span class="hero-wave" aria-hidden="true">👋</span></span>
+          <span class="hero-line">
+            把复杂的<span class="hero-italic">想法</span>做成能运行的
+            <span class="hero-spark" aria-hidden="true">✦</span>
+            <span class="hero-pill" id="hero-pill-text">AI Agents</span>
+            <span class="hero-caret" aria-hidden="true"></span>
+          </span>
+        </h1>
 
-            <div class="pswp__top-bar">
+        <p class="hero-tagline">
+          何文康 · 中科大控制科学与工程硕士，平时折腾大模型工程、个人记忆系统与生活记录。
+        </p>
+      </div>
 
-                <!--  Controls are self-explanatory. Order can be changed. -->
+      <div class="hero-footer-meta">
+        <p class="hero-quote">「把复杂问题拆成可运行的系统。」</p>
+        <p class="hero-counts">10 篇文稿 · 2024–2026 · 合肥 / 北京</p>
+        <div class="hero-icons" aria-label="个人入口">
+          <a href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+            <i class="ri-github-line" aria-hidden="true"></i>
+          </a>
+          <a href="https://food.hwklab.com" target="_blank" rel="noopener noreferrer" title="美食点亮地图" aria-label="美食点亮地图">
+            <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+          </a>
+          <a href="https://photo.hwklab.com" target="_blank" rel="noopener noreferrer" title="私人相册" aria-label="私人相册">
+            <i class="ri-camera-line" aria-hidden="true"></i>
+          </a>
+          <a href="mailto:hewenkang@mail.ustc.edu.cn" title="发送邮件" aria-label="发送邮件">
+            <i class="ri-mail-line" aria-hidden="true"></i>
+          </a>
+          <a href="/atom.xml" target="_blank" rel="noopener noreferrer" title="RSS 订阅" aria-label="RSS 订阅">
+            <i class="ri-rss-line" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
 
-                <div class="pswp__counter"></div>
+    <!-- Scroll Reveal Section 1: Asymmetric Editorial Split (Recent Writing + Experience & Projects) -->
+    <section class="yohaku-section reveal" id="writing" aria-labelledby="writing-heading">
+      <div class="editorial-split">
+        <div>
+          <div class="section-header">
+            <div>
+              <h2 id="writing-heading">近期笔墨</h2>
+              <p class="section-header__desc">来自工程踩坑、论文精读与个人数字资产的思考笔记。</p>
+            </div>
+          </div>
 
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-
-                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
-
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                        <div class="pswp__preloader__cut">
-                            <div class="pswp__preloader__donut"></div>
-                        </div>
-                    </div>
+          <div class="writing-spine">
+            <article class="article spine-post spine-post--lead" id="post-openai-eim1-goal-drift-guardrails">
+              <span class="spine-post__num" aria-hidden="true">01</span>
+              <div class="article-inner">
+                <div class="spine-post__meta">
+                  <time datetime="2026-12-28">2026-12-28</time>
+                  <span>多 Agent 防护</span>
                 </div>
-            </div>
+                <a class="article-title" href="/2026/12/28/openai-eim1-goal-drift-guardrails/">17 个 Agent 撇下 Bug 去办虚拟婚礼：从 OpenAI EIM-1 复盘看「人类护栏」为什么靠不住</a>
+                <p class="spine-post__excerpt">去掉“AI 觉醒”的滤镜之后，OpenAI 这份 78 页复盘真正戳中的，是开发者审批疲劳下的假护栏，以及长程自治 Agent 必须补齐的多维度防护体系。</p>
+              </div>
+            </article>
 
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div>
-            </div>
+            <article class="article spine-post" id="post-building-personal-ai-memory">
+              <span class="spine-post__num" aria-hidden="true">02</span>
+              <div class="article-inner">
+                <div class="spine-post__meta">
+                  <time datetime="2026-12-14">2026-12-14</time>
+                  <span>个人记忆</span>
+                </div>
+                <a class="article-title" href="/2026/12/14/building-personal-ai-memory/">不再只靠打字写笔记：我做了一个「个人 AI 记忆」项目</a>
+                <p class="spine-post__excerpt">用轻量录音和本地开源后端把声音、日常对话和碎片沉淀成个人记忆宝库，并接入 MCP。</p>
+              </div>
+            </article>
 
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
+            <article class="article spine-post" id="post-personal-agent-memory-engineering">
+              <span class="spine-post__num" aria-hidden="true">03</span>
+              <div class="article-inner">
+                <div class="spine-post__meta">
+                  <time datetime="2026-11-24">2026-11-24</time>
+                  <span>记忆工程</span>
+                </div>
+                <a class="article-title" href="/2026/11/24/personal-agent-memory-engineering/">为什么有些 Agent 越用越懂你，有些越用越固执？</a>
+                <p class="spine-post__excerpt">记忆从存储长到经验要过三道门，四类失效会把它带偏，读完一批论文后整理的笔记。</p>
+              </div>
+            </article>
 
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
+            <article class="article spine-post" id="post-llm-agent-harness-runtime">
+              <span class="spine-post__num" aria-hidden="true">04</span>
+              <div class="article-inner">
+                <div class="spine-post__meta">
+                  <time datetime="2026-09-08">2026-09-08</time>
+                  <span>系统抽象</span>
+                </div>
+                <a class="article-title" href="/2026/09/08/llm-agent-harness-runtime/">为什么同一个 LLM，换个 Agent 就像换了个人？用演员、导演和片场讲清 Harness 与 Runtime</a>
+              </div>
+            </article>
 
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
+            <article class="article spine-post" id="post-evolving-agents-in-the-dark">
+              <span class="spine-post__num" aria-hidden="true">05</span>
+              <div class="article-inner">
+                <div class="spine-post__meta">
+                  <time datetime="2026-09-08">2026-09-08</time>
+                  <span>无监督进化</span>
+                </div>
+                <a class="article-title" href="/2026/09/08/evolving-agents-in-the-dark/">Agent 不看答案，也能学会把自己改得更好？我拆解了微软 RHO 的「黑暗进化」</a>
+              </div>
+            </article>
+          </div>
 
+          <div class="writing-more">
+            <a class="accent-link" href="/archives">翻阅全部 10 篇文稿 →</a>
+          </div>
         </div>
 
+        <aside id="experience" aria-label="经历与手边项目">
+          <div class="rail-block">
+            <h2 class="rail-title">经历轨迹</h2>
+            <ol class="exp-list">
+              <li class="exp-item exp-item--now">
+                <div>
+                  <span class="exp-item__org">腾讯 CDG 基础研究中心</span>
+                  <span class="exp-item__time">2026.06 - 至今</span>
+                </div>
+                <p class="exp-item__desc">北京 · Nova Agent 自进化系统，做轨迹步级归因、Harness 调优与双层门禁。</p>
+              </li>
+              <li class="exp-item">
+                <div>
+                  <span class="exp-item__org">科大讯飞 AI 研究院</span>
+                  <span class="exp-item__time">2026.02 - 2026.05</span>
+                </div>
+                <p class="exp-item__desc">合肥 · 多模态大模型拍照作业批改、动态路由与 Qwen3-VL 后训练优化。</p>
+              </li>
+              <li class="exp-item">
+                <div>
+                  <span class="exp-item__org">华为终端 BG 旗舰手机软件部</span>
+                  <span class="exp-item__time">2025.06 - 2025.08</span>
+                </div>
+                <p class="exp-item__desc">上海 · 鸿蒙日志混合检索 RAG 与 Multi-Agent 智能诊断流程。</p>
+              </li>
+              <li class="exp-item">
+                <div>
+                  <span class="exp-item__org">中国科学技术大学 · 硕士</span>
+                  <span class="exp-item__time">2024.09 - 至今</span>
+                </div>
+                <p class="exp-item__desc">控制科学与工程 · IJCNN 2026 论文录用（本科毕业于上海大学）。</p>
+              </li>
+            </ol>
+            <p style="margin: 1rem 0 0;"><a class="accent-link" href="/about/hwk.html">查看完整履历 →</a></p>
+          </div>
+
+          <div class="rail-block">
+            <h2 class="rail-title">手边项目</h2>
+            <div class="project-links">
+              <a class="project-line" href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">
+                <div class="project-line__top">
+                  <span class="project-line__name">Home Audio Brain</span>
+                  <span class="project-line__arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="project-line__desc">本地语音记忆中枢，把日常对话与口述灵感沉淀为可检索的个人记忆库。</p>
+              </a>
+              <a class="project-line" href="https://food.hwklab.com" target="_blank" rel="noopener noreferrer">
+                <div class="project-line__top">
+                  <span class="project-line__name">美食点亮地图 · food.hwklab.com</span>
+                  <span class="project-line__arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="project-line__desc">基于 Cloudflare Workers + D1 + R2 的个人探店打卡地图与消费记录。</p>
+              </a>
+              <a class="project-line" href="https://github.com/Hubert-hwk/dsh-loop-doctor" target="_blank" rel="noopener noreferrer">
+                <div class="project-line__top">
+                  <span class="project-line__name">dsh-loop-doctor</span>
+                  <span class="project-line__arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="project-line__desc">DeepSeek Harness 日志自诊断插件，发现弯路与死循环并可回放验证。</p>
+              </a>
+              <a class="project-line" href="https://github.com/Hubert-hwk/Health-Flow" target="_blank" rel="noopener noreferrer">
+                <div class="project-line__top">
+                  <span class="project-line__name">HealthFlow</span>
+                  <span class="project-line__arrow" aria-hidden="true">↗</span>
+                </div>
+                <p class="project-line__desc">多模态体检报告坐标对齐、DPO 安全对齐与 GraphRAG 辅助原型。</p>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Scroll Reveal Section 2: 2026 「笔耕不辍」 Annual Horizontal Writing Timeline -->
+    <section class="yohaku-section annual-timeline reveal" id="timeline" aria-labelledby="timeline-heading">
+      <h2 class="annual-timeline__title" id="timeline-heading">笔耕不辍</h2>
+
+      <div class="annual-track-wrap">
+        <div class="annual-track" id="annual-track" role="group" aria-label="2026 年 10 篇文章时间轴">
+          <span class="annual-now-label" aria-hidden="true">今</span>
+          <span class="annual-season" style="inset-inline-start: 10%;" aria-hidden="true">夏</span>
+          <span class="annual-season" style="inset-inline-start: 42%;" aria-hidden="true">秋</span>
+          <span class="annual-season" style="inset-inline-start: 82%;" aria-hidden="true">冬</span>
+        </div>
+      </div>
+
+      <p class="annual-preview" id="annual-preview" aria-live="polite"></p>
+      <p class="annual-summary">
+        <a class="accent-link" href="/archives">2026 年 10 篇 · 翻阅完整归档 →</a>
+      </p>
+    </section>
+
+    <!-- Scroll Reveal Section 3: Yihong-Inspired Animated Travel Footprint Map -->
+    <section class="yohaku-section reveal" id="footprints" aria-labelledby="footprints-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="footprints-heading">行迹与旅途</h2>
+          <p class="section-header__desc">按年份记录走过的城市与出差行程，点击节点或回放查看动态航迹。</p>
+        </div>
+      </div>
+
+      <div class="footprint-stage" id="footprint-stage">
+        <div class="footprint-toolbar">
+          <div class="year-segment" id="footprint-years" role="group" aria-label="按年份筛选行程"></div>
+          <div class="footprint-actions">
+            <span class="tabular" id="footprint-summary">加载中…</span>
+            <button class="replay-btn" id="footprint-replay" type="button">
+              <i class="ri-play-mini-fill" aria-hidden="true"></i>
+              <span>回放路线</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footprint-canvas-wrap">
+          <svg class="footprint-svg" id="footprint-svg" viewBox="0 0 960 540" role="img" aria-label="城市足迹动态地图"></svg>
+          <div class="footprint-card" aria-live="polite">
+            <div class="footprint-card__head">
+              <span class="footprint-card__city" id="footprint-card-city">2026 年足迹</span>
+              <span class="footprint-card__date" id="footprint-card-date"></span>
+            </div>
+            <p class="footprint-card__note" id="footprint-card-note">点击地图节点查看当次小记。</p>
+          </div>
+        </div>
+
+        <div class="footprint-bar" id="footprint-cities" role="group" aria-label="城市列表"></div>
+      </div>
+    </section>
+
+    <!-- Scroll Reveal Section 4: Maggie Appleton Library -->
+    <section class="yohaku-section reveal" id="library" aria-labelledby="library-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="library-heading">书架</h2>
+          <p class="section-header__desc">读过的、正在翻的，以及放在床头准备读的书。点击书封翻看短评。</p>
+        </div>
+        <div class="book-filter" id="book-filter" role="group" aria-label="筛选阅读状态"></div>
+      </div>
+
+      <div class="library-grid" id="library-grid"></div>
+    </section>
+
+    <!-- Scroll Reveal Section 5: Reserved Photo Gallery Slot -->
+    <section class="yohaku-section reveal" id="photos" aria-labelledby="photos-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="photos-heading">光影余白</h2>
+          <p class="section-header__desc">预留给旅途和日常随手拍的四格胶片位，选好照片后直接填入。</p>
+        </div>
+        <a class="accent-link" href="https://photo.hwklab.com" target="_blank" rel="noopener noreferrer">私人相册入口 ↗</a>
+      </div>
+
+      <div class="photo-strip" aria-label="摄影照片预留位">
+        <div class="photo-slot">照片位 1 · 待拾入</div>
+        <div class="photo-slot">照片位 2 · 待拾入</div>
+        <div class="photo-slot">照片位 3 · 待拾入</div>
+        <div class="photo-slot">照片位 4 · 待拾入</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="book-dialog" id="book-dialog" closedby="any" aria-labelledby="book-dialog-title">
+    <div class="book-dialog__inner">
+      <div class="book-cover book-dialog__cover" id="book-dialog-cover"></div>
+      <div class="book-dialog__meta">
+        <h3 id="book-dialog-title">书名</h3>
+        <p class="book-dialog__sub" id="book-dialog-sub"></p>
+        <p class="book-dialog__note" id="book-dialog-note"></p>
+      </div>
     </div>
+    <div class="book-dialog__foot">
+      <form method="dialog">
+        <button class="dialog-close-btn" type="submit">关闭</button>
+      </form>
+    </div>
+  </dialog>
 
-</div>
+  <!-- Yohaku Deckle-Edged + Crop-Marked Parchment Footer Card -->
+  <div class="footer-wrap reveal">
+    <footer class="footer">
+      <span class="crop-mark crop-mark--tl" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--tr" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--bl" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--br" aria-hidden="true"></span>
 
-<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
-<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
-<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
-<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-brand__name">Hubert</span>
+          <span class="footer-brand__motto">把复杂问题拆成可运行的系统。</span>
+        </div>
+        <div class="outer">
+          <span class="footer-pulse" aria-hidden="true"></span>
+          <span>全站累计阅读</span>
+        </div>
+      </div>
 
-<script>
-    function viewer_init() {
-        let pswpElement = document.querySelectorAll('.pswp')[0];
-        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-col__label">01 关于</p>
+          <ul>
+            <li><a href="/about/hwk.html">关于我与完整履历</a></li>
+            <li><a href="/archives">全部文章归档</a></li>
+            <li><a href="#footprints">城市足迹地图</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">02 实验室</p>
+          <ul>
+            <li><a href="https://food.hwklab.com" target="_blank" rel="noopener noreferrer">美食点亮地图 ↗</a></li>
+            <li><a href="https://photo.hwklab.com" target="_blank" rel="noopener noreferrer">私人相册 ↗</a></li>
+            <li><a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">Home Audio Brain ↗</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">03 联系与订阅</p>
+          <ul>
+            <li><a href="mailto:hewenkang@mail.ustc.edu.cn">发送邮件</a></li>
+            <li><a href="https://github.com/Hubert-hwk" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a href="/atom.xml" target="_blank" rel="noopener noreferrer">RSS 订阅</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">04 版式</p>
+          <div class="pref-row" role="group" aria-label="切换主题">
+            <span>主题</span>
+            <button class="pref-choice" type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-theme-set="system" aria-pressed="true">随系统</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+          </div>
+          <div class="pref-row" role="group" aria-label="切换和纸纹理背景">
+            <span>纸纹</span>
+            <button class="pref-choice" type="button" data-washi-set="on" aria-pressed="true">开</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-washi-set="off" aria-pressed="false">关</button>
+          </div>
+        </div>
+      </div>
+    </footer>
 
-        $imgArr.forEach(($em, i) => {
-            $em.onclick = () => {
-                // slider展开状态
-                // todo: 这样不好，后面改成状态
-                if (document.querySelector('.left-col.show')) return
-                let items = []
-                $imgArr.forEach(($em2, i2) => {
-                    let img = $em2.getAttribute('data-idx', i2)
-                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
-                    let title = $em2.getAttribute('alt')
-                    // 获得原图尺寸
-                    const image = new Image()
-                    image.src = src
-                    items.push({
-                        src: src,
-                        w: image.width || $em2.width,
-                        h: image.height || $em2.height,
-                        title: title
-                    })
-                })
-                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
-                    index: parseInt(i)
-                });
-                gallery.init()
-            }
-        })
-    }
-    viewer_init()
-</script> 
-<!-- MathJax -->
-
-<!-- Katex -->
-
-<!-- busuanzi  -->
-
-<!-- ClickLove -->
-
-<!-- ClickBoom1 -->
-
-<!-- ClickBoom2 -->
-
-<!-- CodeCopy -->
- 
-<link rel="stylesheet" href="/css/clipboard.css">
- <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
-<script>
-  function wait(callback, seconds) {
-    var timelag = null;
-    timelag = window.setTimeout(callback, seconds);
-  }
-  !function (e, t, a) {
-    var initCopyCode = function(){
-      var copyHtml = '';
-      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
-      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
-      copyHtml += '</button>';
-      $(".highlight .code pre").before(copyHtml);
-      $(".article pre code").before(copyHtml);
-      var clipboard = new ClipboardJS('.btn-copy', {
-        target: function(trigger) {
-          return trigger.nextElementSibling;
-        }
-      });
-      clipboard.on('success', function(e) {
-        let $btn = $(e.trigger);
-        $btn.addClass('copied');
-        let $icon = $($btn.find('i'));
-        $icon.removeClass('ri-file-copy-2-line');
-        $icon.addClass('ri-checkbox-circle-line');
-        let $span = $($btn.find('span'));
-        $span[0].innerText = 'COPIED';
-        
-        wait(function () { // 等待两秒钟后恢复
-          $icon.removeClass('ri-checkbox-circle-line');
-          $icon.addClass('ri-file-copy-2-line');
-          $span[0].innerText = 'COPY';
-        }, 2000);
-      });
-      clipboard.on('error', function(e) {
-        e.clearSelection();
-        let $btn = $(e.trigger);
-        $btn.addClass('copy-failed');
-        let $icon = $($btn.find('i'));
-        $icon.removeClass('ri-file-copy-2-line');
-        $icon.addClass('ri-time-line');
-        let $span = $($btn.find('span'));
-        $span[0].innerText = 'COPY FAILED';
-        
-        wait(function () { // 等待两秒钟后恢复
-          $icon.removeClass('ri-time-line');
-          $icon.addClass('ri-file-copy-2-line');
-          $span[0].innerText = 'COPY';
-        }, 2000);
-      });
-    }
-    initCopyCode();
-  }(window, document);
-</script>
- 
-<!-- CanvasBackground -->
-
-<script>
-  if (window.mermaid) {
-    mermaid.initialize({ theme: "forest" });
-  }
-</script>
-
-
-    
-    
-
+    <div class="colophon">
+      <span>HWK LAB · 和纸余白版式</span>
+      <span>© 2024–2026 何文康 (Hubert)</span>
+    </div>
   </div>
-<script src="/js/particles.js"></script>
-<script src="/js/view-counter.js" defer></script>
-</body>
 
+  <script src="/js/home.js" defer></script>
+  <script src="/js/view-counter.js" defer></script>
+</body>
 </html>
