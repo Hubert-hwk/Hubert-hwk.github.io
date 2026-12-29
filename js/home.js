@@ -924,53 +924,73 @@
   }
 
   /* ===================================================================
-     2b. Procedural Web Audio Ambient Rain (muted by default, 0 files)
+     2b. Procedural Multi-Track Web Audio Player (0 files, muted default)
+     Add custom royalty-free MP3s anytime via { type: "file", src: "..." }
      =================================================================== */
+  const AUDIO_TRACKS = [
+    { id: "piano", title: "案头电钢", tag: "轻纯音乐", type: "piano", baseGain: 0.24 },
+    { id: "chimes", title: "空灵颂钵", tag: "禅意泛音", type: "chimes", baseGain: 0.22 },
+    { id: "rain", title: "细雨和纸", tag: "白噪雨声", type: "rain", baseGain: 0.14 },
+    { id: "breeze", title: "夜窗林风", tag: "柔和微风", type: "breeze", baseGain: 0.18 }
+  ];
+
   let ambientState = null;
 
-  function getAmbientScene() {
-    if (isEffectiveDark()) return { cutoff: 820, gain: 0.085 };
-    if (window.scrollY > window.innerHeight * 0.55) return { cutoff: 1250, gain: 0.075 };
-    return { cutoff: 2200, gain: 0.10 };
+  function getSceneCutoff() {
+    if (isEffectiveDark()) return { noise: 760, music: 1850, mul: 0.85 };
+    if (window.scrollY > window.innerHeight * 0.55) return { noise: 1180, music: 2600, mul: 0.78 };
+    return { noise: 2100, music: 4200, mul: 1.0 };
   }
 
-  function updateAmbientScene(duration = 1.2) {
+  function updateAmbientScene(duration = 1.1) {
     if (!ambientState || !ambientState.playing) return;
-    const { ctx, filter, gain } = ambientState;
-    const target = getAmbientScene();
+    const { ctx, filter, masterGain, activeTrack, volume } = ambientState;
+    const scene = getSceneCutoff();
+    const isNoise = activeTrack.type === "rain" || activeTrack.type === "breeze";
+    const cutoff = isNoise ? scene.noise : scene.music;
+    const targetGain = Math.max(0.0001, activeTrack.baseGain * volume * scene.mul);
     const now = ctx.currentTime;
     filter.frequency.cancelScheduledValues(now);
-    filter.frequency.setValueAtTime(filter.frequency.value, now);
-    filter.frequency.linearRampToValueAtTime(target.cutoff, now + duration);
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
-    gain.gain.linearRampToValueAtTime(target.gain, now + duration);
+    filter.frequency.setValueAtTime(Math.max(120, filter.frequency.value), now);
+    filter.frequency.linearRampToValueAtTime(cutoff, now + duration);
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+    masterGain.gain.linearRampToValueAtTime(targetGain, now + duration);
   }
 
-  function createPinkNoiseBuffer(ctx, seconds = 4) {
+  function createNoiseBuffer(ctx, kind = "pink", seconds = 4) {
     const length = Math.floor(ctx.sampleRate * seconds);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const output = buffer.getChannelData(0);
-    // Paul Kellet 7-stage pink noise filter
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     let peak = 0;
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      const sample = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-      b6 = white * 0.115926;
-      output[i] = sample;
-      const abs = Math.abs(sample);
-      if (abs > peak) peak = abs;
+    if (kind === "brown") {
+      let last = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        output[i] = last * 3.5;
+        const abs = Math.abs(output[i]);
+        if (abs > peak) peak = abs;
+      }
+    } else {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        const sample = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+        b6 = white * 0.115926;
+        output[i] = sample;
+        const abs = Math.abs(sample);
+        if (abs > peak) peak = abs;
+      }
     }
-    const norm = peak > 0 ? 0.32 / peak : 1;
+    const norm = peak > 0 ? 0.34 / peak : 1;
     for (let i = 0; i < length; i++) output[i] *= norm;
-    // Soft crossfade ends for seamless looping
     const fade = Math.min(2048, Math.floor(length / 10));
     for (let i = 0; i < fade; i++) {
       const w = i / fade;
@@ -979,15 +999,295 @@
     return buffer;
   }
 
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function playSoftNote(ctx, dest, freq, when, duration, peak, shape = "piano") {
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const env = ctx.createGain();
+    const subGain = ctx.createGain();
+
+    if (shape === "chimes") {
+      osc.type = "sine";
+      osc2.type = "triangle";
+      osc.frequency.setValueAtTime(freq, when);
+      osc2.frequency.setValueAtTime(freq * 2.004, when);
+      subGain.gain.setValueAtTime(0.18, when);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(peak, when + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    } else {
+      osc.type = "triangle";
+      osc2.type = "sine";
+      osc.frequency.setValueAtTime(freq, when);
+      osc2.frequency.setValueAtTime(freq * 2, when);
+      subGain.gain.setValueAtTime(0.24, when);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(peak, when + 0.025);
+      env.gain.exponentialRampToValueAtTime(peak * 0.35, when + 0.45);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    }
+
+    osc.connect(env);
+    osc2.connect(subGain);
+    subGain.connect(env);
+    env.connect(dest);
+
+    osc.start(when);
+    osc2.start(when);
+    osc.stop(when + duration + 0.08);
+    osc2.stop(when + duration + 0.08);
+  }
+
+  function stopCurrentTrack() {
+    if (!ambientState) return;
+    if (ambientState.timer) {
+      clearInterval(ambientState.timer);
+      ambientState.timer = null;
+    }
+    if (ambientState.trackNodes) {
+      ambientState.trackNodes.forEach((n) => {
+        try { if (typeof n.stop === "function") n.stop(); } catch {}
+        try { n.disconnect(); } catch {}
+      });
+      ambientState.trackNodes = [];
+    }
+  }
+
+  function startTrackEngine(track) {
+    if (!ambientState) return;
+    stopCurrentTrack();
+    const { ctx, trackBus } = ambientState;
+    ambientState.activeTrack = track;
+    const nodes = [];
+
+    if (track.type === "rain" || track.type === "breeze") {
+      const source = ctx.createBufferSource();
+      source.buffer = createNoiseBuffer(ctx, track.type === "breeze" ? "brown" : "pink", 4);
+      source.loop = true;
+      nodes.push(source);
+
+      if (track.type === "breeze") {
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.type = "sine";
+        lfo.frequency.value = 0.09;
+        lfoGain.gain.value = 0.28;
+        const amp = ctx.createGain();
+        amp.gain.value = 0.72;
+        lfo.connect(lfoGain);
+        lfoGain.connect(amp.gain);
+        source.connect(amp);
+        amp.connect(trackBus);
+        lfo.start();
+        nodes.push(lfo, lfoGain, amp);
+      } else {
+        source.connect(trackBus);
+      }
+      source.start();
+    } else if (track.type === "piano") {
+      // Gentle Fmaj7 -> Em7 -> Dm7 -> Cmaj7 progression in warm register
+      const chords = [
+        [53, 57, 60, 64, 67],
+        [52, 55, 59, 62, 67],
+        [50, 53, 57, 60, 64],
+        [48, 52, 55, 59, 64]
+      ];
+      let step = 0;
+      const playBar = () => {
+        if (!ambientState || !ambientState.playing || ambientState.activeTrack.id !== track.id) return;
+        const chord = chords[step % chords.length];
+        const t0 = ctx.currentTime + 0.05;
+        playSoftNote(ctx, trackBus, midiToFreq(chord[0]), t0, 4.6, 0.24, "piano");
+        chord.slice(1).forEach((note, idx) => {
+          const drift = (Math.random() - 0.5) * 0.04;
+          playSoftNote(ctx, trackBus, midiToFreq(note), t0 + idx * 0.56 + drift, 3.6, 0.16, "piano");
+        });
+        step++;
+      };
+      playBar();
+      ambientState.timer = setInterval(playBar, 3900);
+    } else if (track.type === "chimes") {
+      // Sparse pentatonic singing-bowl / chime resonance
+      const scale = [57, 60, 62, 64, 67, 69, 72, 74];
+      const ring = () => {
+        if (!ambientState || !ambientState.playing || ambientState.activeTrack.id !== track.id) return;
+        const t0 = ctx.currentTime + 0.05;
+        const root = scale[Math.floor(Math.random() * 4)];
+        const over = scale[3 + Math.floor(Math.random() * (scale.length - 3))];
+        playSoftNote(ctx, trackBus, midiToFreq(root - 12), t0, 5.8, 0.24, "chimes");
+        playSoftNote(ctx, trackBus, midiToFreq(over), t0 + 0.65, 4.2, 0.14, "chimes");
+      };
+      ring();
+      ambientState.timer = setInterval(ring, 4600);
+    }
+
+    ambientState.trackNodes = nodes;
+  }
+
   function initAmbientAudio() {
+    const widget = document.getElementById("ambient-widget");
     const toggle = document.getElementById("ambient-toggle");
-    if (!toggle) return;
+    const panel = document.getElementById("ambient-panel");
+    const label = document.getElementById("ambient-label");
+    const listEl = document.getElementById("ambient-list");
+    const playBtn = document.getElementById("ambient-play");
+    const prevBtn = document.getElementById("ambient-prev");
+    const nextBtn = document.getElementById("ambient-next");
+    const volumeInput = document.getElementById("ambient-volume");
+    if (!widget || !toggle || !panel || !listEl || !playBtn) return;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
       toggle.setAttribute("aria-disabled", "true");
       return;
     }
+
+    let currentIdx = 0;
+    try {
+      const saved = window.localStorage.getItem("hwk-ambient-track");
+      const found = AUDIO_TRACKS.findIndex((t) => t.id === saved);
+      if (found >= 0) currentIdx = found;
+    } catch {}
+
+    let savedVol = 0.65;
+    try {
+      const v = Number(window.localStorage.getItem("hwk-ambient-volume"));
+      if (Number.isFinite(v) && v >= 0 && v <= 1) savedVol = v;
+    } catch {}
+    if (volumeInput) volumeInput.value = String(Math.round(savedVol * 100));
+
+    function ensureContext() {
+      if (ambientState) return ambientState;
+      const ctx = new AudioCtx();
+      const trackBus = ctx.createGain();
+      trackBus.gain.value = 1;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.Q.value = 0.45;
+      filter.frequency.value = getSceneCutoff().music;
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = 0.0001;
+
+      trackBus.connect(filter);
+      filter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      ambientState = {
+        ctx,
+        trackBus,
+        filter,
+        masterGain,
+        activeTrack: AUDIO_TRACKS[currentIdx],
+        trackNodes: [],
+        timer: null,
+        playing: false,
+        volume: savedVol
+      };
+      return ambientState;
+    }
+
+    function syncUI() {
+      const track = AUDIO_TRACKS[currentIdx];
+      const playing = Boolean(ambientState && ambientState.playing);
+      toggle.setAttribute("aria-pressed", String(playing));
+      if (label) label.textContent = playing ? track.title : "合肥 · 静音";
+      const playIcon = playBtn.querySelector("i");
+      if (playIcon) {
+        playIcon.className = playing ? "ri-pause-mini-fill" : "ri-play-mini-fill";
+      }
+      [...listEl.querySelectorAll(".ambient-track")].forEach((btn, idx) => {
+        btn.setAttribute("aria-selected", String(idx === currentIdx));
+      });
+    }
+
+    function setPlaying(willPlay) {
+      const st = ensureContext();
+      st.playing = willPlay;
+      const now = st.ctx.currentTime;
+      if (willPlay) {
+        const go = () => {
+          startTrackEngine(AUDIO_TRACKS[currentIdx]);
+          updateAmbientScene(0.9);
+          syncUI();
+        };
+        if (st.ctx.state === "suspended") st.ctx.resume().then(go).catch(() => {});
+        else go();
+      } else {
+        st.masterGain.gain.cancelScheduledValues(now);
+        st.masterGain.gain.setValueAtTime(Math.max(0.0001, st.masterGain.gain.value), now);
+        st.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+        syncUI();
+        setTimeout(() => {
+          if (ambientState && !ambientState.playing) {
+            stopCurrentTrack();
+            if (st.ctx.state === "running") st.ctx.suspend().catch(() => {});
+          }
+        }, 380);
+      }
+    }
+
+    function selectTrack(idx, autoPlay = true) {
+      currentIdx = (idx + AUDIO_TRACKS.length) % AUDIO_TRACKS.length;
+      try { window.localStorage.setItem("hwk-ambient-track", AUDIO_TRACKS[currentIdx].id); } catch {}
+      if (autoPlay) setPlaying(true);
+      else syncUI();
+    }
+
+    AUDIO_TRACKS.forEach((track, idx) => {
+      const li = el("li", {}, [
+        el("button", {
+          type: "button",
+          class: "ambient-track",
+          role: "option",
+          "aria-selected": String(idx === currentIdx)
+        }, [
+          el("span", { class: "ambient-track__name", text: track.title }),
+          el("span", { class: "ambient-track__tag", text: track.tag })
+        ])
+      ]);
+      li.querySelector("button").addEventListener("click", () => selectTrack(idx, true));
+      listEl.append(li);
+    });
+
+    function setPanelOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPanelOpen(panel.hidden);
+    });
+
+    playBtn.addEventListener("click", () => {
+      setPlaying(!(ambientState && ambientState.playing));
+    });
+    if (prevBtn) prevBtn.addEventListener("click", () => selectTrack(currentIdx - 1, true));
+    if (nextBtn) nextBtn.addEventListener("click", () => selectTrack(currentIdx + 1, true));
+
+    if (volumeInput) {
+      volumeInput.addEventListener("input", () => {
+        savedVol = Number(volumeInput.value) / 100;
+        try { window.localStorage.setItem("hwk-ambient-volume", String(savedVol)); } catch {}
+        if (ambientState) {
+          ambientState.volume = savedVol;
+          updateAmbientScene(0.2);
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!panel.hidden && !widget.contains(e.target)) setPanelOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !panel.hidden) {
+        setPanelOpen(false);
+        toggle.focus();
+      }
+    });
 
     let scrollTimer = null;
     window.addEventListener("scroll", () => {
@@ -996,56 +1296,7 @@
       scrollTimer = setTimeout(() => updateAmbientScene(1.2), 160);
     }, { passive: true });
 
-    toggle.addEventListener("click", () => {
-      if (!ambientState) {
-        const ctx = new AudioCtx();
-        const source = ctx.createBufferSource();
-        source.buffer = createPinkNoiseBuffer(ctx, 4);
-        source.loop = true;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.Q.value = 0.4;
-        const initial = getAmbientScene();
-        filter.frequency.value = initial.cutoff;
-
-        const gain = ctx.createGain();
-        gain.gain.value = 0.0001;
-
-        source.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        source.start(0);
-
-        ambientState = { ctx, source, filter, gain, playing: false };
-      }
-
-      const willPlay = !ambientState.playing;
-      ambientState.playing = willPlay;
-      toggle.setAttribute("aria-pressed", String(willPlay));
-
-      const { ctx, gain } = ambientState;
-      const now = ctx.currentTime;
-      if (willPlay) {
-        const startPlay = () => {
-          updateAmbientScene(1.2);
-        };
-        if (ctx.state === "suspended") {
-          ctx.resume().then(startPlay).catch(() => {});
-        } else {
-          startPlay();
-        }
-      } else {
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
-        gain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
-        setTimeout(() => {
-          if (ambientState && !ambientState.playing && ctx.state === "running") {
-            ctx.suspend().catch(() => {});
-          }
-        }, 380);
-      }
-    });
+    syncUI();
   }
 
   document.addEventListener("DOMContentLoaded", () => {

@@ -58,18 +58,44 @@
           </span>
           <span class="brand-wordmark">Hubert</span>
         </a>
-        <button type="button" class="status-ticket" id="ambient-toggle" aria-pressed="false" title="点击开启或关闭环境雨声（默认静音）">
-          <span class="stamp-thumb" aria-hidden="true">
-            <svg viewBox="0 0 32 32">
-              <rect width="32" height="32" fill="#e8ddc8" />
-              <circle cx="22" cy="9" r="4" fill="#c99738" opacity="0.85" />
-              <path d="M0 22 Q9 15 17 20 T32 18 L32 32 L0 32 Z" fill="#8b7355" opacity="0.62" />
-              <path d="M0 25 Q12 22 32 26 L32 32 L0 32 Z" fill="#4f6d7a" opacity="0.58" />
-            </svg>
-          </span>
-          <span>合肥 · HWK Lab</span>
-          <span class="ink-meter" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
+        <div class="ambient-widget" id="ambient-widget">
+          <button type="button" class="status-ticket" id="ambient-toggle" aria-pressed="false" aria-expanded="false" aria-controls="ambient-panel" title="背景音乐与环境音（默认静音）">
+            <span class="stamp-thumb" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="#e8ddc8" />
+                <circle cx="22" cy="9" r="4" fill="#c99738" opacity="0.85" />
+                <path d="M0 22 Q9 15 17 20 T32 18 L32 32 L0 32 Z" fill="#8b7355" opacity="0.62" />
+                <path d="M0 25 Q12 22 32 26 L32 32 L0 32 Z" fill="#4f6d7a" opacity="0.58" />
+              </svg>
+            </span>
+            <span id="ambient-label">合肥 · 静音</span>
+            <span class="ink-meter" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+
+          <div class="ambient-panel" id="ambient-panel" role="dialog" aria-label="选择背景音乐" hidden>
+            <div class="ambient-panel__head">
+              <span class="ambient-panel__title">案头配乐</span>
+              <div class="ambient-panel__ctrl">
+                <button type="button" class="ambient-icon-btn" id="ambient-prev" title="上一曲" aria-label="上一曲">
+                  <i class="ri-skip-back-mini-fill" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="ambient-icon-btn ambient-icon-btn--play" id="ambient-play" title="播放或暂停" aria-label="播放或暂停">
+                  <i class="ri-play-mini-fill" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="ambient-icon-btn" id="ambient-next" title="下一曲" aria-label="下一曲">
+                  <i class="ri-skip-forward-mini-fill" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <ul class="ambient-list" id="ambient-list" role="listbox" aria-label="曲目列表"></ul>
+
+            <label class="ambient-volume">
+              <span>音量</span>
+              <input type="range" id="ambient-volume" min="0" max="100" value="65" aria-label="背景音量" />
+            </label>
+          </div>
+        </div>
       </div>
 
       <div class="header-right">
