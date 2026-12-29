@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FootprintEditor from '@/components/FootprintEditor';
+---
+
+<BaseLayout title="足迹行程编辑器 · Hubert" description="本地免 Key 检索城市并生成 footprints.json">
+  <link rel="stylesheet" href="/css/footprints-editor.css" />
+  <main class="page-main fpe-page">
+    <header className="fpe-header">
+      <div>
+        <h1>足迹行程编辑器</h1>
+        <p>内置常用城市 WGS84 坐标（也支持 OSM 在线搜冷门城市），自动计算距上一站距离并导出 <code>footprints.json</code>。</p>
+      </div>
+      <a class="accent-link" href="/#footprints">← 返回首页足迹地图</a>
+    </header>
+    <FootprintEditor client:load />
+  </main>
+</BaseLayout>
