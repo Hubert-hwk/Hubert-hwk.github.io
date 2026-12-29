@@ -1,0 +1,69 @@
+---
+import { SITE } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonical = SITE.url,
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script is:inline>
+    try {
+      var s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content={SITE.siteName} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={SITE.ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content="记录 AI 工程实践、城市足迹、书架与个人思考。" />
+  <meta name="twitter:image" content={SITE.ogImage} />
+  <meta name="google-site-verification" content="3HToX4XC1CqAsDypu7aJM2VMZjTxbV6NezOnefQCwz8" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="alternate" href="/atom.xml" title={SITE.siteName} type="application/atom+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/fonts/remixicon.css" />
+  <link rel="stylesheet" href="/css/home.css" />
+  <link rel="expect" href="#hero-stage" blocking="render" />
+</head>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <filter id="paper-panel-deckle">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <slot />
+
+  <script src="/js/view-counter.js" defer></script>
+</body>
+</html>

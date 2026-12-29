@@ -1,0 +1,509 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WashiCanvas from '@/components/WashiCanvas';
+import AmbientPlayer from '@/components/AmbientPlayer';
+import FootprintMap from '@/components/FootprintMap';
+import LibraryShelf from '@/components/LibraryShelf';
+import { SITE, EXPERIENCES, PROJECTS } from '@/data/site';
+import { POSTS_2026, RECENT_POSTS } from '@/data/posts';
+---
+
+<BaseLayout>
+  <WashiCanvas client:load />
+
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner">
+      <div class="header-left">
+        <a class="brand-link" href="/">
+          <span class="brand-avatar">
+            <img src={SITE.avatar} alt="何文康" width="30" height="30" decoding="async" />
+          </span>
+          <span class="brand-wordmark">Hubert</span>
+        </a>
+        <AmbientPlayer client:load />
+      </div>
+
+      <div class="header-right">
+        <nav class="top-nav" aria-label="主导航">
+          <a href="#top" aria-current="page">
+            首页
+            <svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </a>
+          <a href="#writing">
+            笔墨
+            <svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </a>
+          <a href="#footprints">
+            足迹
+            <svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </a>
+          <a href="#library">
+            书架
+            <svg class="nav-underline" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5.8 C18 2.2, 42 6.8, 58 3.2" vector-effect="non-scaling-stroke" />
+            </svg>
+          </a>
+          <a href="/archives">归档</a>
+          <a href="/about/hwk.html">关于</a>
+        </nav>
+        <span class="header-sep" aria-hidden="true"></span>
+        <button class="header-icon-btn theme-toggle" id="theme-toggle" type="button" title="切换明暗主题">
+          <span class="icon-moon" aria-hidden="true"><i class="ri-moon-line"></i></span>
+          <span class="icon-sun" aria-hidden="true"><i class="ri-sun-line"></i></span>
+          <span class="sr-only">切换深色或浅色主题</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main" id="top">
+    <section class="hero-stage" id="hero-stage" aria-labelledby="hero-title">
+      <div class="hero-aura" aria-hidden="true"></div>
+
+      <div class="hero-center">
+        <div class="hero-avatar">
+          <img
+            src={SITE.avatar}
+            alt="何文康（Hubert）"
+            width="160"
+            height="160"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+
+        <h1 class="hero-headline" id="hero-title">
+          <span class="hero-line">
+            Hi, I'm <span class="hero-name">Hubert</span>
+            <span class="hero-wave" aria-hidden="true">👋</span>
+          </span>
+          <span class="hero-line">
+            把复杂的<span class="hero-italic">想法</span>做成能运行的
+            <span class="hero-spark" aria-hidden="true">✦</span>
+            <span class="hero-pill" id="hero-pill-text">AI Agents</span>
+            <span class="hero-caret" aria-hidden="true"></span>
+          </span>
+        </h1>
+
+        <p class="hero-tagline">{SITE.heroTagline}</p>
+      </div>
+
+      <div class="hero-footer-meta">
+        <p class="hero-quote">「{SITE.motto}」</p>
+        <p class="hero-counts">{SITE.heroCounts}</p>
+        <div class="hero-icons" aria-label="个人入口">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+            <i class="ri-github-line" aria-hidden="true"></i>
+          </a>
+          <a href={SITE.foodMap} target="_blank" rel="noopener noreferrer" title="美食点亮地图" aria-label="美食点亮地图">
+            <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+          </a>
+          <a href={`mailto:${SITE.email}`} title="发送邮件" aria-label="发送邮件">
+            <i class="ri-mail-line" aria-hidden="true"></i>
+          </a>
+          <a href="/atom.xml" target="_blank" rel="noopener noreferrer" title="RSS 订阅" aria-label="RSS 订阅">
+            <i class="ri-rss-line" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="yohaku-section reveal" id="writing" aria-labelledby="writing-heading">
+      <div class="editorial-split">
+        <div>
+          <div class="section-header">
+            <div>
+              <h2 id="writing-heading">近期笔墨</h2>
+              <p class="section-header__desc">来自工程踩坑、论文精读与个人数字资产的思考笔记。</p>
+            </div>
+          </div>
+
+          <div class="writing-spine">
+            {RECENT_POSTS.map((post, idx) => (
+              <article
+                class={`article spine-post${idx === 0 ? ' spine-post--lead' : ''}`}
+                id={`post-${post.id}`}
+              >
+                <span class="spine-post__num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <div class="article-inner">
+                  <div class="spine-post__meta">
+                    <time datetime={post.date}>{post.date}</time>
+                    <span>{post.tag}</span>
+                  </div>
+                  <a class="article-title" href={post.url}>{post.title}</a>
+                  {post.excerpt && <p class="spine-post__excerpt">{post.excerpt}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="writing-more">
+            <a class="accent-link" href="/archives">翻阅全部 {POSTS_2026.length} 篇文稿 →</a>
+          </div>
+        </div>
+
+        <aside id="experience" aria-label="经历与手边项目">
+          <div class="rail-block">
+            <h2 class="rail-title">经历轨迹</h2>
+            <ol class="exp-list">
+              {EXPERIENCES.map((item) => (
+                <li class={`exp-item${item.current ? ' exp-item--now' : ''}`}>
+                  <div>
+                    <span class="exp-item__org">{item.org}</span>
+                    <span class="exp-item__time">{item.time}</span>
+                  </div>
+                  <p class="exp-item__desc">{item.desc}</p>
+                </li>
+              ))}
+            </ol>
+            <p style="margin: 1rem 0 0;">
+              <a class="accent-link" href="/about/hwk.html">查看完整履历 →</a>
+            </p>
+          </div>
+
+          <div class="rail-block">
+            <h2 class="rail-title">手边项目</h2>
+            <div class="project-links">
+              {PROJECTS.map((proj) => (
+                <a class="project-line" href={proj.url} target="_blank" rel="noopener noreferrer">
+                  <div class="project-line__top">
+                    <span class="project-line__name">{proj.name}</span>
+                    <span class="project-line__arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="project-line__desc">{proj.desc}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="yohaku-section annual-timeline reveal" id="timeline" aria-labelledby="timeline-heading">
+      <h2 class="annual-timeline__title" id="timeline-heading">笔耕不辍</h2>
+
+      <div class="annual-track-wrap">
+        <div class="annual-track" id="annual-track" role="group" aria-label="2026 年 10 篇文章时间轴">
+          <span class="annual-now-label" aria-hidden="true">今</span>
+          <span class="annual-season" style="inset-inline-start: 10%;" aria-hidden="true">夏</span>
+          <span class="annual-season" style="inset-inline-start: 42%;" aria-hidden="true">秋</span>
+          <span class="annual-season" style="inset-inline-start: 82%;" aria-hidden="true">冬</span>
+        </div>
+      </div>
+
+      <p class="annual-preview" id="annual-preview" aria-live="polite"></p>
+      <p class="annual-summary">
+        <a class="accent-link" href="/archives">2026 年 {POSTS_2026.length} 篇 · 翻阅完整归档 →</a>
+      </p>
+    </section>
+
+    <section class="yohaku-section reveal" id="footprints" aria-labelledby="footprints-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="footprints-heading">行迹与旅途</h2>
+          <p class="section-header__desc">按年份记录走过的城市与出差行程，点击节点或回放查看动态航迹。</p>
+        </div>
+      </div>
+      <FootprintMap client:visible />
+    </section>
+
+    <section class="yohaku-section reveal" id="library" aria-labelledby="library-heading">
+      <LibraryShelf client:visible />
+    </section>
+
+    <section class="yohaku-section reveal" id="photos" aria-labelledby="photos-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="photos-heading">光影余白</h2>
+          <p class="section-header__desc">公开摄影画廊（Afilmory · gallery.hwklab.com）筹备中，精选照片上线后将挂载于此。</p>
+        </div>
+      </div>
+
+      <div class="photo-strip" aria-label="摄影照片预留位">
+        <div class="photo-slot">照片位 1 · 待拾入</div>
+        <div class="photo-slot">照片位 2 · 待拾入</div>
+        <div class="photo-slot">照片位 3 · 待拾入</div>
+        <div class="photo-slot">照片位 4 · 待拾入</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-wrap reveal">
+    <footer class="footer">
+      <span class="crop-mark crop-mark--tl" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--tr" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--bl" aria-hidden="true"></span>
+      <span class="crop-mark crop-mark--br" aria-hidden="true"></span>
+
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-brand__name">Hubert</span>
+          <span class="footer-brand__motto">{SITE.motto}</span>
+        </div>
+        <div class="outer">
+          <span class="footer-pulse" aria-hidden="true"></span>
+          <span>全站累计阅读</span>
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-col__label">01 关于</p>
+          <ul>
+            <li><a href="/about/hwk.html">关于我与完整履历</a></li>
+            <li><a href="/archives">全部文章归档</a></li>
+            <li><a href="#footprints">城市足迹地图</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">02 实验室</p>
+          <ul>
+            <li><a href={SITE.foodMap} target="_blank" rel="noopener noreferrer">美食点亮地图 ↗</a></li>
+            <li><a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">Home Audio Brain ↗</a></li>
+            <li><a href="#photos">光影余白（筹备中）</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">03 联系与订阅</p>
+          <ul>
+            <li><a href={`mailto:${SITE.email}`}>发送邮件</a></li>
+            <li><a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a href="/atom.xml" target="_blank" rel="noopener noreferrer">RSS 订阅</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col__label">04 版式</p>
+          <div class="pref-row" role="group" aria-label="切换主题">
+            <span>主题</span>
+            <button class="pref-choice" type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-theme-set="system" aria-pressed="true">随系统</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+          </div>
+          <div class="pref-row" role="group" aria-label="切换和纸纹理背景">
+            <span>纸纹</span>
+            <button class="pref-choice" type="button" data-washi-set="on" aria-pressed="true">开</button>
+            <span>·</span>
+            <button class="pref-choice" type="button" data-washi-set="off" aria-pressed="false">关</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="colophon">
+      <span>HWK LAB · Astro + TypeScript · 和纸余白版式</span>
+      <span>© 2024–2026 何文康 (Hubert)</span>
+    </div>
+  </div>
+
+  <script define:vars={{ posts: POSTS_2026, words: SITE.heroWords }}>
+    (() => {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const headerBtn = document.getElementById('theme-toggle');
+      const themeBtns = [...document.querySelectorAll('[data-theme-set]')];
+      const washiBtns = [...document.querySelectorAll('[data-washi-set]')];
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const isEffectiveDark = () => {
+        const c = meta ? meta.content : 'light dark';
+        if (c === 'dark') return true;
+        if (c === 'light') return false;
+        return mql.matches;
+      };
+
+      const getStoredTheme = () => {
+        try {
+          const v = localStorage.getItem('color-scheme');
+          return v === 'light' || v === 'dark' ? v : 'system';
+        } catch {
+          return 'system';
+        }
+      };
+
+      const syncArticleDarkmode = (mode) => {
+        try {
+          const dark = mode === 'dark' || (mode === 'system' && mql.matches);
+          if (dark) sessionStorage.setItem('darkmode', '1');
+          else sessionStorage.removeItem('darkmode');
+        } catch {}
+      };
+
+      const applyTheme = (mode, persist = true) => {
+        if (meta) meta.content = mode === 'system' ? 'light dark' : mode;
+        if (persist) {
+          try {
+            if (mode === 'system') localStorage.removeItem('color-scheme');
+            else localStorage.setItem('color-scheme', mode);
+          } catch {}
+        }
+        themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === mode)));
+        syncArticleDarkmode(mode);
+        window.dispatchEvent(new Event('hwk:theme-change'));
+      };
+
+      const transitionTheme = (mode, triggerEl) => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const beforeDark = isEffectiveDark();
+        const afterDark = mode === 'dark' || (mode === 'system' && mql.matches);
+        if (reduced || !document.startViewTransition || !triggerEl || beforeDark === afterDark) {
+          applyTheme(mode, true);
+          return;
+        }
+        const rect = triggerEl.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const maxRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.documentElement.classList.add('theme-transitioning');
+        const tr = document.startViewTransition(() => applyTheme(mode, true));
+        tr.ready
+          .then(() => {
+            document.documentElement.animate(
+              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`] },
+              { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+            );
+          })
+          .catch(() => {});
+        tr.finished.finally(() => document.documentElement.classList.remove('theme-transitioning')).catch(() => {});
+      };
+
+      headerBtn?.addEventListener('click', () => {
+        const stored = getStoredTheme();
+        const sys = mql.matches ? 'dark' : 'light';
+        const cur = stored === 'system' ? sys : stored;
+        const target = cur === 'dark' ? 'light' : 'dark';
+        transitionTheme(target === sys ? 'system' : target, headerBtn);
+      });
+      themeBtns.forEach((b) => b.addEventListener('click', () => transitionTheme(b.dataset.themeSet || 'system', b)));
+      mql.addEventListener('change', () => {
+        if (getStoredTheme() === 'system') {
+          syncArticleDarkmode('system');
+          window.dispatchEvent(new Event('hwk:theme-change'));
+        }
+      });
+
+      const applyWashi = (enabled, persist = true) => {
+        document.body.classList.toggle('washi-off', !enabled);
+        if (persist) {
+          try { localStorage.setItem('hwk-washi', enabled ? 'on' : 'off'); } catch {}
+        }
+        washiBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.washiSet === 'on') === enabled)));
+        window.dispatchEvent(new Event('hwk:washi-change'));
+      };
+      washiBtns.forEach((b) => b.addEventListener('click', () => applyWashi(b.dataset.washiSet === 'on', true)));
+
+      let washiOn = true;
+      try { washiOn = localStorage.getItem('hwk-washi') !== 'off'; } catch {}
+      applyTheme(getStoredTheme(), false);
+      applyWashi(washiOn, false);
+
+      // Header scroll separation & active nav tracking
+      const header = document.getElementById('site-header');
+      const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const navLinks = [...document.querySelectorAll('.top-nav a[href^="#"]')];
+      const setActive = (hash) => {
+        navLinks.forEach((a) => {
+          if (a.getAttribute('href') === hash) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      navLinks.forEach((a) => a.addEventListener('click', () => setActive(a.getAttribute('href'))));
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pillEl = document.getElementById('hero-pill-text');
+      if (pillEl && !reduced) {
+        let idx = 0;
+        pillEl.style.transition = 'opacity 200ms ease';
+        setInterval(() => {
+          idx = (idx + 1) % words.length;
+          const next = words[idx];
+          pillEl.style.opacity = '0';
+          setTimeout(() => {
+            pillEl.textContent = next;
+            pillEl.style.opacity = '1';
+          }, 200);
+        }, 3600);
+      }
+
+      const reveals = [...document.querySelectorAll('.reveal')];
+      if (!reduced && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-ready');
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+        );
+        reveals.forEach((el) => io.observe(el));
+
+        const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+        const navIO = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            if (visible.length) setActive(`#${visible[0].target.id}`);
+          },
+          { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+        );
+        sections.forEach((s) => navIO.observe(s));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 2026 annual timeline dots
+      const track = document.getElementById('annual-track');
+      const preview = document.getElementById('annual-preview');
+      if (track && preview && posts.length) {
+        const startMs = Date.UTC(2026, 6, 15);
+        const endMs = Date.UTC(2026, 11, 31);
+        const toPct = (iso) => {
+          const [y, m, d] = iso.split('-').map(Number);
+          return Math.max(4, Math.min(96, ((Date.UTC(y, m - 1, d) - startMs) / (endMs - startMs)) * 100));
+        };
+        const showPreview = (label, title) => {
+          preview.textContent = '';
+          const span = document.createElement('span');
+          span.className = 'tabular';
+          span.textContent = label;
+          preview.append(span, document.createTextNode(title));
+        };
+        const latest = posts[posts.length - 1];
+        const reset = () => showPreview('近作 ·', latest.title);
+        reset();
+        posts.forEach((post, idx) => {
+          const dot = document.createElement('a');
+          dot.href = post.url;
+          dot.className = `annual-dot${idx === posts.length - 1 ? ' is-latest' : ''}`;
+          dot.setAttribute('aria-label', `${post.date} ${post.title}`);
+          dot.title = `${post.date} · ${post.title}`;
+          const pct = toPct(post.date);
+          dot.style.insetInlineStart = post.offsetPx
+            ? `calc(${pct.toFixed(2)}% + ${post.offsetPx}px)`
+            : `${pct.toFixed(2)}%`;
+          dot.addEventListener('mouseenter', () => showPreview(`${post.date} ·`, post.title));
+          dot.addEventListener('focus', () => showPreview(`${post.date} ·`, post.title));
+          dot.addEventListener('mouseleave', reset);
+          dot.addEventListener('blur', reset);
+          track.append(dot);
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

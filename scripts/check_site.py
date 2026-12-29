@@ -11,7 +11,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 
-ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT / "dist" if (REPO_ROOT / "dist").is_dir() else REPO_ROOT
 SITE_URL = "https://hwklab.com"
 POST_PATH = re.compile(r"^/20\d{2}/\d{2}/\d{2}/[^/]+/$")
 HTML_FILES = sorted(ROOT.rglob("*.html"))
