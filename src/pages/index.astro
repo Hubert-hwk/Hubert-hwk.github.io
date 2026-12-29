@@ -104,6 +104,9 @@ import { POSTS_2026, RECENT_POSTS } from '@/data/posts';
           <a href={SITE.foodMap} target="_blank" rel="noopener noreferrer" title="美食点亮地图" aria-label="美食点亮地图">
             <i class="ri-map-pin-2-line" aria-hidden="true"></i>
           </a>
+          <a href={SITE.gallery} target="_blank" rel="noopener noreferrer" title="光影余白画廊" aria-label="光影余白画廊">
+            <i class="ri-camera-line" aria-hidden="true"></i>
+          </a>
           <a href={`mailto:${SITE.email}`} title="发送邮件" aria-label="发送邮件">
             <i class="ri-mail-line" aria-hidden="true"></i>
           </a>
@@ -223,8 +226,9 @@ import { POSTS_2026, RECENT_POSTS } from '@/data/posts';
       <div class="section-header">
         <div>
           <h2 id="photos-heading">光影余白</h2>
-          <p class="section-header__desc">公开摄影画廊（Afilmory · gallery.hwklab.com）筹备中，精选照片上线后将挂载于此。</p>
+          <p class="section-header__desc">公开摄影画廊（Afilmory）已上线，精选照片独立托管于 Cloudflare R2。</p>
         </div>
+        <a class="accent-link" href={SITE.gallery} target="_blank" rel="noopener noreferrer">进入画廊 ↗</a>
       </div>
 
       <div class="photo-strip" aria-label="摄影照片预留位">
@@ -268,7 +272,7 @@ import { POSTS_2026, RECENT_POSTS } from '@/data/posts';
           <ul>
             <li><a href={SITE.foodMap} target="_blank" rel="noopener noreferrer">美食点亮地图 ↗</a></li>
             <li><a href="https://github.com/Hubert-hwk/home-audio-brain" target="_blank" rel="noopener noreferrer">Home Audio Brain ↗</a></li>
-            <li><a href="#photos">光影余白（筹备中）</a></li>
+            <li><a href={SITE.gallery} target="_blank" rel="noopener noreferrer">光影余白画廊 ↗</a></li>
           </ul>
         </div>
         <div class="footer-col">

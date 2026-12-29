@@ -20,6 +20,7 @@ export const SITE = {
   email: 'hewenkang@mail.ustc.edu.cn',
   github: 'https://github.com/Hubert-hwk',
   foodMap: 'https://food.hwklab.com',
+  gallery: 'https://gallery.hwklab.com',
   avatar: '/images/avatar.jpg',
   ogImage: 'https://hwklab.com/images/cover1.jpg',
   motto: '把复杂问题拆成可运行的系统。',
