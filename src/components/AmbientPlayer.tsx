@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLang } from '@/lib/i18n';
 
 export interface AudioTrack {
   id: string;
@@ -15,6 +16,13 @@ const AUDIO_TRACKS: AudioTrack[] = [
   { id: 'rain', title: '细雨和纸', tag: '白噪雨声', type: 'rain', baseGain: 0.14 },
   { id: 'breeze', title: '夜窗林风', tag: '柔和微风', type: 'breeze', baseGain: 0.18 },
 ];
+
+const AUDIO_LABELS_EN: Record<string, { title: string; tag: string }> = {
+  piano: { title: 'Desk Piano', tag: 'Soft Keys' },
+  chimes: { title: 'Calm Bowl', tag: 'Ambient' },
+  rain: { title: 'Washi Rain', tag: 'Rain Noise' },
+  breeze: { title: 'Night Breeze', tag: 'Wind' },
+};
 
 interface EngineState {
   ctx: AudioContext;
@@ -371,7 +379,9 @@ export default function AmbientPlayer() {
     };
   }, [open]);
 
+  const lang = useLang();
   const currentTrack = AUDIO_TRACKS[trackIdx];
+  const trackLabel = (t: AudioTrack) => (lang === 'en' ? AUDIO_LABELS_EN[t.id] ?? { title: t.title, tag: t.tag } : { title: t.title, tag: t.tag });
 
   return (
     <div className="ambient-widget" ref={widgetRef}>
@@ -382,7 +392,7 @@ export default function AmbientPlayer() {
         aria-pressed={playing}
         aria-expanded={open}
         aria-controls="ambient-panel"
-        title="背景音乐与环境音（默认静音）"
+        title={lang === 'en' ? 'Ambient audio (muted by default)' : '背景音乐与环境音（默认静音）'}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);
@@ -396,7 +406,7 @@ export default function AmbientPlayer() {
             <path d="M0 25 Q12 22 32 26 L32 32 L0 32 Z" fill="#4f6d7a" opacity="0.58" />
           </svg>
         </span>
-        <span>{playing ? currentTrack.title : '合肥 · 静音'}</span>
+        <span>{playing ? trackLabel(currentTrack).title : lang === 'en' ? 'Hefei · Muted' : '合肥 · 静音'}</span>
         <span className="ink-meter" aria-hidden="true">
           <span />
           <span />
@@ -405,9 +415,9 @@ export default function AmbientPlayer() {
       </button>
 
       {open && (
-        <div className="ambient-panel" id="ambient-panel" role="dialog" aria-label="选择背景音乐">
+        <div className="ambient-panel" id="ambient-panel" role="dialog" aria-label={lang === 'en' ? 'Ambient audio' : '选择背景音乐'}>
           <div className="ambient-panel__head">
-            <span className="ambient-panel__title">案头配乐</span>
+            <span className="ambient-panel__title">{lang === 'en' ? 'Ambient Sound' : '案头配乐'}</span>
             <div className="ambient-panel__ctrl">
               <button
                 type="button"
@@ -449,15 +459,15 @@ export default function AmbientPlayer() {
                   aria-selected={idx === trackIdx}
                   onClick={() => selectTrack(idx)}
                 >
-                  <span className="ambient-track__name">{track.title}</span>
-                  <span className="ambient-track__tag">{track.tag}</span>
+                  <span className="ambient-track__name">{trackLabel(track).title}</span>
+                  <span className="ambient-track__tag">{trackLabel(track).tag}</span>
                 </button>
               </li>
             ))}
           </ul>
 
           <label className="ambient-volume">
-            <span>音量</span>
+            <span>{lang === 'en' ? 'Vol' : '音量'}</span>
             <input
               type="range"
               min={0}

@@ -15,7 +15,7 @@ const {
 ---
 
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,6 +25,11 @@ const {
       var s = localStorage.getItem('color-scheme');
       if (s === 'light' || s === 'dark') {
         document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+      var l = localStorage.getItem('hwk-lang');
+      if (l === 'zh' || l === 'en') {
+        document.documentElement.lang = l === 'zh' ? 'zh-Hans' : 'en';
+        document.documentElement.dataset.lang = l;
       }
     } catch (e) {}
   </script>

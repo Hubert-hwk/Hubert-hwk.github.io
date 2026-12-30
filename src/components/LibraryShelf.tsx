@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLang } from '@/lib/i18n';
 
 interface Book {
   id: string;
@@ -15,11 +16,33 @@ interface Book {
 }
 
 const FILTERS = [
-  { key: 'all', label: '全部' },
-  { key: 'reading', label: '在读' },
-  { key: 'finished', label: '读完' },
-  { key: 'wishlist', label: '想读' },
+  { key: 'all', zh: '全部', en: 'All' },
+  { key: 'reading', zh: '在读', en: 'Reading' },
+  { key: 'finished', zh: '读完', en: 'Finished' },
+  { key: 'wishlist', zh: '想读', en: 'To Read' },
 ] as const;
+
+const STATUS_EN: Record<Book['status'], string> = {
+  reading: 'Reading',
+  finished: 'Finished',
+  wishlist: 'To Read',
+};
+
+function hashOffset(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) % 997;
+  }
+  return h;
+}
+
+function getSpineSize(book: Book, index: number): { width: number; height: number } {
+  const h = hashOffset(book.id || book.title);
+  const titleBonus = Math.min(18, Math.max(0, book.title.length - 4) * 1.4);
+  const width = 44 + (h % 14) + (book.status === 'reading' ? 4 : 0);
+  const height = 212 + ((h + index * 17) % 34) + Math.round(titleBonus);
+  return { width, height };
+}
 
 function BookCover({ book }: { book: Book }) {
   if (book.cover) {
@@ -129,15 +152,21 @@ function BookCover({ book }: { book: Book }) {
 }
 
 export default function LibraryShelf() {
+  const lang = useLang();
   const [books, setBooks] = useState<Book[]>([]);
   const [filter, setFilter] = useState<'all' | 'reading' | 'finished' | 'wishlist'>('all');
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Book | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
     fetch('/data/books.json', { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : []))
-      .then((json: Book[]) => setBooks(json))
+      .then((json: Book[]) => {
+        setBooks(json);
+        const firstReading = json.find((b) => b.status === 'reading') ?? json[0];
+        if (firstReading) setActiveId(firstReading.id);
+      })
       .catch(() => {});
   }, []);
 
@@ -158,16 +187,38 @@ export default function LibraryShelf() {
     return () => dialog.removeEventListener('click', onClick);
   }, []);
 
-  const visibleBooks = filter === 'all' ? books : books.filter((b) => b.status === filter);
+  const visibleBooks = useMemo(
+    () => (filter === 'all' ? books : books.filter((b) => b.status === filter)),
+    [books, filter],
+  );
+
+  const activeBook = useMemo(() => {
+    if (!visibleBooks.length) return null;
+    return (
+      visibleBooks.find((b) => b.id === activeId) ??
+      visibleBooks.find((b) => b.status === 'reading') ??
+      visibleBooks[0]
+    );
+  }, [visibleBooks, activeId]);
+
+  const openDialog = (book: Book) => {
+    setSelected(book);
+    setActiveId(book.id);
+    dialogRef.current?.showModal();
+  };
 
   return (
     <>
       <div className="section-header">
         <div>
-          <h2 id="library-heading">书架</h2>
-          <p className="section-header__desc">读过的、正在翻的，以及放在床头准备读的书。点击书封翻看短评。</p>
+          <h2 id="library-heading">{lang === 'en' ? 'Bookshelf' : '书架'}</h2>
+          <p className="section-header__desc">
+            {lang === 'en'
+              ? 'Spines lined up like a quiet library shelf. Hover to pull a book out, click to read my short note.'
+              : '像图书馆一样竖着排成一列，划过哪本就抽出来看看，点击可翻开读书短评。'}
+          </p>
         </div>
-        <div className="book-filter" role="group" aria-label="筛选阅读状态">
+        <div className="book-filter" role="group" aria-label={lang === 'en' ? 'Filter by reading status' : '筛选阅读状态'}>
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -175,34 +226,83 @@ export default function LibraryShelf() {
               aria-pressed={f.key === filter}
               onClick={() => setFilter(f.key)}
             >
-              {f.label}
+              {lang === 'en' ? f.en : f.zh}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="library-grid">
-        {visibleBooks.map((book) => (
-          <button
-            key={book.id}
-            type="button"
-            className="book-card"
-            aria-label={`查看《${book.title}》的读书笔记`}
-            onClick={() => {
-              setSelected(book);
-              dialogRef.current?.showModal();
-            }}
-          >
-            <div className="book-cover">
-              <BookCover book={book} />
-            </div>
-            <span className="book-card__title">{book.title}</span>
-            <span className="book-card__author">{book.author}</span>
-            <span className="book-card__status">
-              {book.statusLabel} · {book.year}
-            </span>
-          </button>
-        ))}
+      <div className="bookshelf-stage">
+        <div className="bookshelf-bay">
+          <div className="bookshelf-row" role="list" aria-label="竖排实体书脊">
+            {visibleBooks.map((book, idx) => {
+              const { width, height } = getSpineSize(book, idx);
+              const [bg, accent, ink] = book.palette ?? ['#2b3a42', '#d4a359', '#f8f4ea'];
+              const isActive = activeBook?.id === book.id;
+              return (
+                <button
+                  key={book.id}
+                  type="button"
+                  role="listitem"
+                  className={`book-spine${isActive ? ' is-pulled' : ''}${book.status === 'reading' ? ' is-reading' : ''}`}
+                  style={
+                    {
+                      '--spine-w': `${width}px`,
+                      '--spine-h': `${height}px`,
+                      '--spine-bg': bg,
+                      '--spine-accent': accent,
+                      '--spine-ink': ink,
+                    } as React.CSSProperties
+                  }
+                  aria-label={`《${book.title}》 ${book.author}（${book.statusLabel}）`}
+                  onMouseEnter={() => setActiveId(book.id)}
+                  onFocus={() => setActiveId(book.id)}
+                  onClick={() => openDialog(book)}
+                >
+                  <span className="book-spine__band book-spine__band--top" aria-hidden="true" />
+                  <span className="book-spine__title">{book.title}</span>
+                  <span className="book-spine__meta">
+                    <span className="book-spine__dot" aria-hidden="true" />
+                    <span className="book-spine__year">{book.year.slice(2)}</span>
+                  </span>
+                  <span className="book-spine__band book-spine__band--bottom" aria-hidden="true" />
+                </button>
+              );
+            })}
+            <span className="bookend" aria-hidden="true" />
+          </div>
+          <div className="bookshelf-plank" aria-hidden="true" />
+        </div>
+
+        <aside className="bookshelf-spotlight" aria-live="polite">
+          {activeBook ? (
+            <>
+              <button
+                type="button"
+                className="spotlight-cover"
+                onClick={() => openDialog(activeBook)}
+                aria-label={`放大查看《${activeBook.title}》`}
+              >
+                <div className="book-cover">
+                  <BookCover book={activeBook} />
+                </div>
+              </button>
+              <div className="spotlight-meta">
+                <span className={`spotlight-status spotlight-status--${activeBook.status}`}>
+                  {lang === 'en' ? STATUS_EN[activeBook.status] : activeBook.statusLabel} · {activeBook.year}
+                </span>
+                <h3 className="spotlight-title">{activeBook.title}</h3>
+                <p className="spotlight-author">{activeBook.author}</p>
+                <p className="spotlight-note">{activeBook.note ?? (lang === 'en' ? 'No note yet.' : '暂无短评。')}</p>
+                <button type="button" className="spotlight-action" onClick={() => openDialog(activeBook)}>
+                  {lang === 'en' ? 'Read note →' : '翻开短评 →'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="spotlight-empty">{lang === 'en' ? 'No books in this shelf yet.' : '当前筛选下还没有书。'}</p>
+          )}
+        </aside>
       </div>
 
       <dialog
@@ -216,15 +316,17 @@ export default function LibraryShelf() {
           <div className="book-dialog__meta">
             <h3 id="book-dialog-title">{selected?.title ?? '书名'}</h3>
             <p className="book-dialog__sub">
-              {selected ? `${selected.author} · ${selected.statusLabel} (${selected.year})` : ''}
+              {selected
+                ? `${selected.author} · ${lang === 'en' ? STATUS_EN[selected.status] : selected.statusLabel} (${selected.year})`
+                : ''}
             </p>
-            <p className="book-dialog__note">{selected?.note ?? '暂无短评。'}</p>
+            <p className="book-dialog__note">{selected?.note ?? (lang === 'en' ? 'No note yet.' : '暂无短评。')}</p>
           </div>
         </div>
         <div className="book-dialog__foot">
           <form method="dialog">
             <button className="dialog-close-btn" type="submit">
-              关闭
+              {lang === 'en' ? 'Close' : '关闭'}
             </button>
           </form>
         </div>

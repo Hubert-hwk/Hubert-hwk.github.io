@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { useLang } from '@/lib/i18n';
 
 type TravelMode = 'flight' | 'train' | 'ship';
 
@@ -147,6 +148,7 @@ const DEFAULT_VIEW = {
 };
 
 export default function FootprintMap() {
+  const lang = useLang();
   const [data, setData] = useState<FootprintsData | null>(null);
   const [currentYear, setCurrentYear] = useState('2026');
   const [selectedId, setSelectedId] = useState('all');
@@ -696,10 +698,13 @@ export default function FootprintMap() {
 
   const activeMode = activeTrip && activeTrip.distanceKm > 0 ? resolveMode(activeTrip) : null;
 
+  const modeLabel = (m: TravelMode) =>
+    lang === 'en' ? (m === 'flight' ? 'Flight' : m === 'ship' ? 'Ship' : 'Train') : MODE_META[m].label;
+
   return (
     <div className={`footprint-stage${dark ? ' is-dark' : ' is-light'}`} id="footprint-stage">
       <div className="footprint-toolbar">
-        <div className="year-segment" role="group" aria-label="按年份筛选行程">
+        <div className="year-segment" role="group" aria-label={lang === 'en' ? 'Filter trips by year' : '按年份筛选行程'}>
           {(data?.years ?? ['2026', '2025', '全部']).map((y) => (
             <button
               key={y}
@@ -710,13 +715,19 @@ export default function FootprintMap() {
                 setSelectedId('all');
               }}
             >
-              {y}
+              {y === '全部' && lang === 'en' ? 'All' : y}
             </button>
           ))}
         </div>
         <div className="footprint-actions">
           <span className="tabular">
-            {data ? `${trips.length} 座城市 · ${totalKm.toLocaleString('zh-CN')} km` : '加载中…'}
+            {data
+              ? lang === 'en'
+                ? `${trips.length} cities · ${totalKm.toLocaleString('en-US')} km`
+                : `${trips.length} 座城市 · ${totalKm.toLocaleString('zh-CN')} km`
+              : lang === 'en'
+                ? 'Loading…'
+                : '加载中…'}
           </span>
           <button
             className="replay-btn"
@@ -727,7 +738,7 @@ export default function FootprintMap() {
             }}
           >
             <i className="ri-play-mini-fill" aria-hidden="true" />
-            <span>回放路线</span>
+            <span>{lang === 'en' ? 'Replay' : '回放路线'}</span>
           </button>
         </div>
       </div>
@@ -742,7 +753,7 @@ export default function FootprintMap() {
             aria-pressed={pitch3d}
             onClick={() => setPitch3d((v) => !v)}
           >
-            {pitch3d ? '3D 倾角开' : '2D 俯视'}
+            {lang === 'en' ? (pitch3d ? '3D Tilt' : '2D Top') : pitch3d ? '3D 倾角开' : '2D 俯视'}
           </button>
           <button
             type="button"
@@ -750,15 +761,15 @@ export default function FootprintMap() {
             aria-pressed={tilesOn}
             onClick={() => setTilesOn((v) => !v)}
           >
-            {tilesOn ? '真实底图开' : '叠加世界瓦片'}
+            {lang === 'en' ? (tilesOn ? 'World Tiles On' : 'World Tiles') : tilesOn ? '真实底图开' : '叠加世界瓦片'}
           </button>
         </div>
 
-        <div className="footprint-legend" aria-label="出行方式图例">
+        <div className="footprint-legend" aria-label={lang === 'en' ? 'Travel mode legend' : '出行方式图例'}>
           {(['flight', 'train', 'ship'] as TravelMode[]).map((mode) => (
             <span key={mode} className={`footprint-legend__item footprint-legend__item--${mode}`}>
               <i className={MODE_META[mode].iconClass} aria-hidden="true" />
-              <span>{MODE_META[mode].label}</span>
+              <span>{modeLabel(mode)}</span>
             </span>
           ))}
         </div>
@@ -769,30 +780,38 @@ export default function FootprintMap() {
               {activeTrip
                 ? `${activeTrip.city} · ${activeTrip.tag}`
                 : currentYear === '全部'
-                  ? `累计 ${trips.length} 座城市`
-                  : `${currentYear} 年 · ${trips.length} 站足迹`}
+                  ? lang === 'en'
+                    ? `${trips.length} cities visited`
+                    : `累计 ${trips.length} 座城市`
+                  : lang === 'en'
+                    ? `${currentYear} · ${trips.length} stops`
+                    : `${currentYear} 年 · ${trips.length} 站足迹`}
             </span>
             <span className="footprint-card__date">
               {activeTrip
                 ? activeTrip.distanceKm > 0 && activeMode
-                  ? `${activeTrip.date} · ${MODE_META[activeMode].label} ${activeTrip.distanceKm} km`
+                  ? `${activeTrip.date} · ${modeLabel(activeMode)} ${activeTrip.distanceKm} km`
                   : activeTrip.date
                 : totalKm > 0
-                  ? `约 ${totalKm.toLocaleString('zh-CN')} km`
+                  ? lang === 'en'
+                    ? `~${totalKm.toLocaleString('en-US')} km`
+                    : `约 ${totalKm.toLocaleString('zh-CN')} km`
                   : ''}
             </span>
           </div>
           <p className="footprint-card__note">
             {activeTrip
               ? activeTrip.note
-              : '拖动或滚轮缩放探索地图，点击城市灯标或下方按钮查看每一站与出行方式，也可点击右上角回放运镜路线。'}
+              : lang === 'en'
+                ? 'Drag or scroll to explore. Click any city beacon or button below for notes, or press Replay for a camera tour.'
+                : '拖动或滚轮缩放探索地图，点击城市灯标或下方按钮查看每一站与出行方式，也可点击右上角回放运镜路线。'}
           </p>
         </div>
       </div>
 
-      <div className="footprint-bar" role="group" aria-label="城市列表">
+      <div className="footprint-bar" role="group" aria-label={lang === 'en' ? 'Cities' : '城市列表'}>
         <button type="button" aria-pressed={selectedId === 'all'} onClick={() => setSelectedId('all')}>
-          全部 ({trips.length})
+          {lang === 'en' ? `All (${trips.length})` : `全部 (${trips.length})`}
         </button>
         {trips.map((trip) => {
           const mode = trip.distanceKm > 0 ? resolveMode(trip) : null;

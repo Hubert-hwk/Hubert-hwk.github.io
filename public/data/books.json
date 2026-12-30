@@ -1,5 +1,17 @@
 [
   {
+    "id": "coder-turnaround",
+    "title": "码农翻身",
+    "subtitle": "用故事讲透编程与系统设计本质",
+    "author": "刘欣",
+    "status": "reading",
+    "statusLabel": "在读",
+    "year": "2026",
+    "palette": ["#2b3a42", "#d4a359", "#f8f4ea"],
+    "pattern": "blocks",
+    "note": "用一个个接地气的小故事把操作系统、编译器、分布式和架构演化讲得很通透，读起来轻松却总能戳中底层直觉。"
+  },
+  {
     "id": "ddia",
     "title": "数据密集型应用系统设计",
     "subtitle": "Designing Data-Intensive Applications",
